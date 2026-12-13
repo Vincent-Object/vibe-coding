@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="icon" href="data:,"><title>云湾公交 · 滨河环线</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none}
+body{margin:0;color:white;font:600 15px system-ui;overflow:hidden;background:#163553}
+canvas{display:block}body>canvas:first-child{filter:contrast(1.04) saturate(1.09)}
+button,a,.glass{background:#081e3ee8;color:white;border:1px solid #ffffff70;border-radius:24px;font:inherit;padding:10px 16px;box-shadow:0 4px 16px #091c3826;text-decoration:none;cursor:pointer}
+button:hover,a:hover,button:active{background:#137991}
+nav,footer,aside,#pad{position:fixed;display:flex;gap:7px;align-items:center;z-index:2}
+nav{top:16px;left:16px}aside{top:16px;right:16px}footer{right:18px;bottom:20px}
+b{color:#032641;background:#43efee;border-radius:10px;padding:3px 9px;margin-right:8px}
+#go{background:#0088aa;font-size:18px;padding:12px 24px}
+#mini{position:fixed;bottom:16px;left:16px;width:130px;border-radius:50%;border:3px solid white}
+#pad{bottom:18px;left:50%;transform:translateX(-50%)}
+#pad button{font-size:19px;padding:12px 18px}
+#note{position:fixed;top:69px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#082443da;padding:8px 16px;border-radius:20px;font-size:14px}
+#speed{font-size:24px} [hidden]{display:none!important}
+@media(max-width:720px){aside{top:62px;left:10px;right:auto}nav{top:10px;left:10px}button,a,.glass{font-size:13px;padding:8px 10px}#mini{width:80px;bottom:85px;left:8px}#pad{left:10px;transform:none}#pad button{padding:10px 13px}#note{top:108px;width:max-content;max-width:85vw;font-size:12px;white-space:normal}footer{right:8px}#go{font-size:14px;padding:10px}}
+@media(max-width:520px){#meter{position:fixed;bottom:85px;right:10px}#pad button{padding:10px;font-size:16px}#pad{gap:4px}#route{max-width:75vw}#go{padding:10px 8px}}
+@media(pointer:fine) and (min-width:900px){#pad{display:none}}
+@media(max-height:460px){#mini{width:66px;bottom:76px}#note{top:auto;bottom:75px;font-size:12px}aside{top:9px;right:9px;left:auto}nav{top:9px}#route,button,a{font-size:12px;padding:8px}#pad button{font-size:14px;padding:9px}}
+</style>
+<nav><a href="index.html">车库</a><button id="route"></button></nav>
+<aside><button id="weather">晴天</button><button id="sound">开启声音</button><button id="view">视角</button><button id="pause">暂停</button><button id="rate">1×</button></aside>
+<canvas id="mini" width="240" height="240"></canvas>
+<div id="note"></div>
+<div id="pad"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="s">刹车</button><button data-key="w">加速</button></div>
+<footer><div id="meter" class="glass"><span id="speed"></span> km/h</div><button id="go"></button></footer>
+<script src="three.min.js"></script>
+<script src="model.js"></script><script src="lighting.js"></script><script src="district.js"></script><script src="announcer.js"></script><script src="river.js"></script></html>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>公交车驾驶员 - 小朋友乐园</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -1083,6 +1083,7 @@ function initGame() {
   function loop() {
     requestAnimationFrame(loop);
     var dt = Math.min(clock.getDelta(), 0.05);
+    if(startOverlay.style.display !== "none"){renderer.render(scene,camera);return;}
 
     // Speed & Pull-over
     var gasOn = G.keys['ArrowUp'] || G.keys['w'] || touch.gas;
@@ -1203,7 +1204,7 @@ function initGame() {
       var ease = t * t * (3 - 2 * t);
       G.speed = pullOver.startSpeed * (1 - ease);
       G.px = pullOver.startX + (pullOver.targetX - pullOver.startX) * ease;
-      G.pz -= Math.cos(G.heading) * G.speed;
+      G.pz -= Math.cos(G.heading) * G.speed * dt * 30;
       G.dist += Math.abs(G.speed) * dt * 30;
       if (pullOver.elapsed >= pullOver.duration) {
         G.speed = 0; pullOver.active = false; pullOver.parked = true;
@@ -1218,8 +1219,8 @@ function initGame() {
         }
       }
     } else if (!controlsLocked) {
-      G.px -= Math.sin(G.heading) * G.speed;
-      G.pz -= Math.cos(G.heading) * G.speed;
+      G.px -= Math.sin(G.heading) * G.speed * dt * 30;
+      G.pz -= Math.cos(G.heading) * G.speed * dt * 30;
       G.dist += Math.abs(G.speed) * dt * 30;
     }
 
@@ -1262,7 +1263,7 @@ function initGame() {
       }
 
       if (police.phase === 'chase') {
-        police.car.wz += police.car.speed;
+        police.car.wz += police.car.speed * dt * 30;
         police.car.mesh.position.z = police.car.wz;
         if (police.car.wz > G.pz - 30) {
           police.phase = 'decel';
@@ -1349,7 +1350,7 @@ function initGame() {
 
       if (police.phase === 'leave') {
         police.car.speed = Math.min(police.car.speed + 3 * dt, 2.5);
-        police.car.wz -= police.car.speed;
+        police.car.wz -= police.car.speed * dt * 30;
         police.car.mesh.position.z = police.car.wz;
         if (police.car.wz < G.pz - 280) {
           scene.remove(police.car.mesh);
@@ -1413,7 +1414,7 @@ function initGame() {
     } else {
       bus.rotation.x += (0 - bus.rotation.x) * Math.min(1, dt * 4);
     }
-    bus.userData.wheels.forEach(function(w) { w.rotation.x += G.speed * 0.4; });
+    bus.userData.wheels.forEach(function(w) { w.rotation.x += G.speed * 12 * dt; });
 
     // ── Recycle tiles ──
     tiles.forEach(function(t) {
@@ -1449,7 +1450,7 @@ function initGame() {
       npcSpawnTimer = rand(1.5, 3.5);
     }
     npcVehicles = npcVehicles.filter(function(npc) {
-      npc.wz += npc.speed;
+      npc.wz += npc.speed * dt * 30;
       npc.mesh.position.z = npc.wz;
       if (npc.wz > G.pz + 130) { scene.remove(npc.mesh); return false; }
       return true;
@@ -1479,7 +1480,7 @@ function initGame() {
       G.px + Math.sin(G.heading) * cd, ch + G.py,
       G.pz + Math.cos(G.heading) * cd
     );
-    G.camPos.lerp(ideal, 0.065);
+    G.camPos.lerp(ideal, 1-Math.pow(0.935,dt*60));
     camera.position.copy(G.camPos);
     camera.lookAt(G.px - Math.sin(G.heading) * 14, 2 + G.py, G.pz - Math.cos(G.heading) * 14);
 
@@ -1503,6 +1504,7 @@ function initGame() {
 
     renderer.render(scene, camera);
   }
+  camera.position.set(3.25,8,16); camera.lookAt(3.25,2,-14);
   loop();
 }
 

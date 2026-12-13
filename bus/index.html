@@ -174,20 +174,33 @@ h1 {
   padding: 60px 20px;
 }
 </style>
-</head>
+<style>
+body{background:radial-gradient(ellipse at 50% 0,#226877,#102542 70%);font-family:system-ui;padding:5vh 18px}
+h1{color:#fff;font-size:clamp(28px,5vw,52px);letter-spacing:4px}
+.bus-card{background:#153852;border:1px solid #7cbbce65;border-radius:26px}
+.btn,.drive{background:#112a48;color:white;border:1px solid #5b9fb0;border-radius:25px;padding:12px 20px;cursor:pointer;font-weight:bold;text-decoration:none}
+.btn-go,.drive{background:#49e3ce;color:#112947}
+.bus-svg-container{background:linear-gradient(#90d8eb 65%,#a5cda5 65% 72%,#56687b 72%);border-radius:18px}
+input[type=color]{vertical-align:middle;width:37px;border:none;background:none;cursor:pointer}
+.route-display{margin-bottom:16px}
+</style></head>
 <body>
-<h1>🚌 公交车管理站 🚌</h1>
-<p class="subtitle">添加公交车，输入路线号，管理你的车队！</p>
+<h1>云湾公交</h1>
+<p class="subtitle">滨河环线　·　拖动车辆旋转预览，点击色块换色</p>
 
 <div class="toolbar">
   <button class="btn btn-add" id="addBtn">➕ 添加公交车</button>
   <button class="btn btn-del" id="delBtn">🗑️ 删除最后一个</button>
-  <button class="btn btn-go" id="goBtn">🚦 发车！</button>
-  <button class="btn btn-drive" id="driveBtn">🎮 公交车驾驶</button>
+  <button class="btn btn-go" id="goBtn">城市沙盘</button>
+  <button class="btn btn-drive" id="driveBtn">滨河驾驶</button>
 </div>
 
+<div class="toolbar"><a class="btn" href="city.html">经典地图</a><a class="btn" href="driver.html">自由驾驶 · 高架桥</a></div>
 <div class="bus-grid" id="busGrid"></div>
 
+<script src="three.min.js"></script>
+<script src="model.js"></script>
+<script src="garage.js"></script>
 <script>
 let buses = [];
 let nextId = 1;
@@ -266,10 +279,12 @@ function adjustColor(hex, amount) {
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
-  return div.innerHTML;
+  return div.innerHTML.replaceAll('"','&quot;');
 }
 
 function renderBuses() {
+  saveFleet();
+  clearPreviews();
   const grid = document.getElementById('busGrid');
   if (buses.length === 0) {
     grid.innerHTML = '<div class="empty-hint">🚌 还没有公交车，点击上方按钮添加吧！</div>';
@@ -286,14 +301,16 @@ function renderBuses() {
         <input type="text" class="route-input" placeholder="输入..."
                value="${escapeHtml(bus.route)}"
                maxlength="6"
-               onchange="updateRoute(${bus.id}, this.value)"
                oninput="updateRoutePreview(${bus.id}, this.value)">
       </div>
       <div class="route-display ${bus.route ? 'has-route' : ''}" id="display-${bus.id}">
         ${bus.route ? `🚏 路线 ${escapeHtml(bus.route)}` : '未设置路线'}
       </div>
+      <input type="color" aria-label="车身颜色" value="${bus.color}" onchange="paint(${bus.id},this.value)">
+      <button class="drive" onclick="depart(${bus.id})">驾驶此车 →</button>
     </div>
   `).join('');
+  buses.forEach(preview);
 }
 
 function addBus() {
@@ -328,6 +345,9 @@ function updateRoute(id, value) {
 }
 
 function updateRoutePreview(id, value) {
+  buses.find(b=>b.id===id).route=value.trim();
+  saveFleet();
+  preview(buses.find(b=>b.id===id));
   const display = document.getElementById(`display-${id}`);
   if (!display) return;
   if (value.trim()) {
@@ -341,24 +361,28 @@ function updateRoutePreview(id, value) {
 
 document.getElementById('addBtn').addEventListener('click', addBus);
 document.getElementById('delBtn').addEventListener('click', removeLastBus);
-document.getElementById('goBtn').addEventListener('click', () => {
-  const validBuses = buses.filter(b => b.route.trim());
-  if (validBuses.length === 0) {
-    alert('请先给至少一辆公交车输入路线号再发车哦！');
-    return;
-  }
-  localStorage.setItem('dispatchBuses', JSON.stringify(validBuses));
-  window.open('city.html', '_blank');
-});
-document.getElementById('driveBtn').addEventListener('click', () => {
-  const routeBuses = buses.filter(b => b.route && b.route.trim());
-  if (routeBuses.length > 0) {
-    localStorage.setItem('dispatchBuses', JSON.stringify(routeBuses));
-  }
-  window.open('driver.html', '_blank');
-});
-
-addBus();
-</script>
-</body>
-</html>
+function saveFleet(){
+ localStorage.setItem('cloudGarage',JSON.stringify(buses))
+ localStorage.setItem('dispatchBuses',JSON.stringify(buses.filter(b=>b.route)))
+}
+function paint(id,color){
+ buses.find(b=>b.id===id).color=color
+ renderBuses()
+}
+function transferFleet(){
+ return location.protocol==='file:'?'#fleet='+encodeURIComponent(localStorage.getItem('dispatchBuses')):''
+}
+function depart(id){
+ const bus=id?buses.find(b=>b.id===id):buses.find(b=>b.route)
+ if(!bus?.route)return alert('请先填写线路号')
+ location.href='river.html?drive&id='+bus.id+transferFleet()
+}
+document.getElementById('goBtn').onclick=()=>{
+ if(!buses.some(b=>b.route))return alert('请先填写线路号')
+ location.href='river.html'+transferFleet()
+}
+document.getElementById('driveBtn').onclick=()=>depart()
+buses=JSON.parse(localStorage.getItem('cloudGarage')||localStorage.getItem('dispatchBuses')||'null')??[{id:1,color:'#ee5147',route:'101'}]
+nextId=1+Math.max(0,...buses.map(b=>b.id))
+renderBuses()
+</script></body></html>

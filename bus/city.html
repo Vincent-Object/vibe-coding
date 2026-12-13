@@ -910,9 +910,10 @@ function renderSidePanel() {
     item.className = 'bus-list-item' + (isSelected ? ' selected' : '');
     item.innerHTML = `
       <div class="bus-color-dot" style="background:${bus.color}"></div>
-      <div class="bus-route-badge">${bus.route || '?'}</div>
+      <div class="bus-route-badge"></div>
       <div class="bus-state-text">${stateText}</div>
     `;
+    item.querySelector('.bus-route-badge').textContent=bus.route||'?';
     item.addEventListener('click', () => selectBus(i));
     listEl.appendChild(item);
   }
@@ -1045,7 +1046,7 @@ document.getElementById('driveBusBtn').addEventListener('click', () => {
   if (activeBuses.length === 0) return;
   var bus = activeBuses[selectedBusIdx];
   localStorage.setItem('driveBusData', JSON.stringify({ route: bus.route || '', color: bus.color || '#1565C0' }));
-  window.open('index.html#drive', '_blank');
+  window.open('river.html?drive&id='+encodeURIComponent(bus.id), '_blank');
 });
 
 document.getElementById('speedBtn').addEventListener('click', function() {
