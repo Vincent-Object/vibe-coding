@@ -192,23 +192,12 @@ function landmarks(){
   put(45,-.19,z,75,.19,4.6,0x707982)
   for(let j=11;j<=80;j+=5)put(j,-.055,z,.97,.03,.11,cream)
  }
- for(let x of [15,31,48,65,81,97]){
+ for(let x of [65,81,97]){
 
   townHouse(x,-86,2+Math.floor(rand()*3))
  }
  for(let z=-60;z<=60;z+=13)townHouse(119,z,2+Math.floor(rand()*3))
- // Depot with sawtooth skylights and parked vehicles.
- put(27,-.12,89,48,.18,24,0x737e8d)
- for(let j=0;j<6;j++){
-  let x=9+j*6.5
-  put(x,2.3,95,6.6,5,10,0xe3c997)
-  put(x,5.2,95,6.9,.46,11,0x39587c,cube,solid,0,-.09)
-  put(x,2.3,89.95,5.8,4.6,.2,navy)
-  put(x,1.04,85,2.75,1.77,8,[0xe65137,0x35a097,gold][j%3])
-  put(x,2.25,85,2.7,1.18,8.1,navy)
-  put(x,2.94,85,2.8,.25,8.3,cream)
-  put(x-2.6,.01,84,.15,.04,11,cream)
- }
+ buildTerminal()
 }
 function smallCar(x,z){
  const color=[0xc5493f,0x4f8496,cream,0xf0aa43][Math.floor(rand()*4)]
@@ -277,13 +266,14 @@ function mountainRange(){
  const count=180
  for(let i=0;i<=count;i++){
   const a=i*2*Math.PI/count
+  const taper=T.MathUtils.smoothstep(Math.sin(a),-.53,-.22)
   const ridge=23+10*Math.sin(7*a)+8*Math.sin(12*a)+5*Math.sin(29*a)
   for(let j=0;j<6;j++){
    const r=124+j*17+Math.cos(a*17+j)*5
-   positions.push(30+Math.cos(a)*r*1.12,[-4,7,ridge*.62,ridge,ridge*.75,ridge+21][j],Math.sin(a)*r)
+   positions.push(30+Math.cos(a)*r*1.12,([-4,7,ridge*.62,ridge,ridge*.75,ridge+21][j]+5)*taper-5,Math.sin(a)*r)
    const shade=new T.Color([0x579961,0x479166,0x3b836c,0x3f827f,0x407880,0x608c94][j])
    colors.push(shade.r,shade.g,shade.b)
-   if(j&&i){
+   if(j&&i&&Math.sin(a)>-.52){
     const n=i*6+j
     indices.push(n-7,n-6,n,n,n-1,n-7)
    }

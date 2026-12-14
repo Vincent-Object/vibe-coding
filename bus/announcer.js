@@ -17,6 +17,7 @@ function createAnnouncer(audioContext) {
  const riding = ['请坐稳扶好', '请勿倚靠车门', '请给有需要的乘客让座', '请拉好扶手']
  let vehicle, station, phase, message = '', until = 0
  let stopCount = 0
+ let yielding=false
  let tones = []
 
  function cancel() {
@@ -62,15 +63,32 @@ function createAnnouncer(audioContext) {
    phase = ''
   }
   const fast = rate > 1
+  const route = String(bus.route).replace(/路$/, '').replace(/\d/g, d => '零一二三四五六七八九'[d])
+  if (bus.phase==='parked'||bus.phase==='parking'||bus.phase==='inbound'||bus.phase==='outbound') {
+   phase=''
+   return ''
+  }
+  const crossing=pedestrianAhead(bus)
+  if(crossing&&!yielding&&!fast){
+   say('前方有行人过马路，请礼让行人。',3)
+  }
+  yielding=!!crossing
   if (bus.hold > 0) {
    if (phase !== 'boarding' && phase !== 'closing') {
     phase = 'boarding'
     station = bus.last
-    const reminder = boarding[stopCount++ % boarding.length]
+    if(station.terminal){
+     say('我是司机邱胡杨。终点站，云湾公交总站到了。请全体乘客下车，感谢您的乘坐！',7,1.15)
+    }else if(station.origin){
+     say('我是司机邱胡杨。欢迎乘坐'+route+'路，本站是云湾公交总站，请有序上车。',5,1.18)
+    }else{
+    const reminder = station.lookout?'可点击停车观景，欣赏青山湖全景':boarding[stopCount++ % boarding.length]
     if (bus.hold > 1.4) {
      const short = fast || bus.hold < 2.9
-     say(station.name + '到了' + (short ? '。' : '，' + reminder + '。'), bus.hold / rate, 1.14)
+     const arrival = '我是司机邱胡杨。' + station.name + '到了'
+     say(arrival + (short ? '。' : '，' + reminder + '。'), bus.hold / rate, fast ? 1.3 : 1.14)
     }
+   }
    }
    if (phase === 'boarding' && bus.hold <= 1.15) {
     phase = 'closing'
@@ -82,19 +100,22 @@ function createAnnouncer(audioContext) {
    if (phase === 'closing' || phase === 'boarding') {
     phase = 'leaving'
     message = ''
-    if (synth?.speaking || synth?.pending) synth.cancel()
    }
    if (station !== target) {
     station = target
     if (phase !== 'leaving') phase = ''
    }
-   if (changed && distance > 36 && !fast) {
-    const route = String(bus.route).replace(/路$/, '').replace(/\d/g, d => '零一二三四五六七八九'[d])
+   if (crossing) return performance.now() < until ? message : ''
+   const guide=!changed&&!fast&&distance>45&&bus.v>1&&!synth?.speaking&&!synth?.pending&&tourGuide(bus)
+   if(guide){
+    say(guide,5)
+    phase='riding'
+   } else if (changed && distance > 36 && !fast) {
     say('欢迎乘坐云湾公交' + route + '路。下一站，' + target.name + '。', 4)
     phase = 'riding'
-   } else if (phase === 'leaving' && bus.v > 1.8 && distance > 36 && !fast) {
+   } else if (phase === 'leaving' && bus.v > 1.8 && distance > 36 && !fast && !synth?.speaking && !synth?.pending) {
     phase = 'riding'
-    say('车辆起步，' + riding[(stopCount - 1) % riding.length] + '。下一站，' + target.name + '。', 4)
+    say('车辆起步，' + riding[(stopCount + riding.length - 1) % riding.length] + '。下一站，' + target.name + '。', 4)
    } else if (phase !== 'approach' && distance <= 29 && distance > 6 && bus.v > .5 && !fast) {
     phase = 'approach'
     if (!synth?.speaking && !synth?.pending) say(alighting[(stopCount + alighting.length - 1) % alighting.length], 3.5)

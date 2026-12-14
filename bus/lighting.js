@@ -27,7 +27,11 @@ function createWaterPass(renderer, scene, camera, surfaces) {
     reflected:{value:target.texture}, grain:{value:grain}, clock, wet, reflectOn, mirrorMatrix:matrix
    })
    shader.vertexShader='varying vec3 street;\n'+shader.vertexShader.replace('#include <project_vertex>',`
-    street=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    #ifdef USE_INSTANCING
+     street=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    #else
+     street=(modelMatrix*vec4(transformed,1.)).xyz;
+    #endif
     #include <project_vertex>`)
    shader.fragmentShader=`
     varying vec3 street;
@@ -46,7 +50,7 @@ function createWaterPass(renderer, scene, camera, surfaces) {
     vec2 coord=project.xy/project.w*.5+.5;
     bool river=${kind===1?'true':'false'};
     bool paving=${kind===2?'true':'false'};
-    float amount=reflectOn*(river?.62:wet*(paving?.31:.37+.34*puddle));
+    float amount=reflectOn*(river?mix(.39,.62,smoothstep(-170.,-135.,uv0.y)):wet*(paving?.31:.37+.34*puddle));
     coord+=river?vec2(grit.r*.01,wave*.09+grit.g*.02):vec2(grit.x*.006,grit.y*.077+(puddle-.5)*.019);
     vec3 reflection=texture2D(reflected,coord).rgb;
     vec3 base=gl_FragColor.rgb;
@@ -59,7 +63,7 @@ function createWaterPass(renderer, scene, camera, surfaces) {
       vec2 rippleUV=uv0*vec2(.004,.035)+vec2(clock*.002,clock*.004);
       float glint=texture2D(grain,rippleUV,-1.7).b;
       base+=vec3(.47,.68,.74)*smoothstep(.82,.99,glint);
-      float shore=exp(-abs(abs(uv0.x+30.)-21.)*.48);
+      float shore=exp(-abs(abs(uv0.x+30.)-21.)*.48)*smoothstep(-150.,-136.,uv0.y);
       base*=.87+wave*.28+shore*.51;
       base+=vec3(.08,.13,.14)*smoothstep(.29,.48,wave);
     }
@@ -101,7 +105,15 @@ function createWaterPass(renderer, scene, camera, surfaces) {
 // Keep full-resolution colour and depth. Estimate ambient occlusion and diffuse
 // highlights at half resolution, then combine without blurring vehicle markings.
 function cityLens(renderer,scene,camera){
- const direct=()=>renderer.render(scene,camera)
+ function drawWorld(interior){
+  renderer.render(scene,camera)
+  if(interior){
+   renderer.autoClear=false
+   renderer.render(interior,camera)
+   renderer.autoClear=true
+  }
+ }
+ const direct=(night,map,interior)=>drawWorld(interior)
  if(!renderer.capabilities.isWebGL2)return direct
  const frame=new T.WebGLRenderTarget(1,1)
  frame.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
@@ -174,7 +186,7 @@ function cityLens(renderer,scene,camera){
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),gather)
  quad.frustumCulled=false
  screen.add(quad)
- return (night,map)=>{
+ return (night,map,interior)=>{
   const {width:w,height:h}=renderer.domElement
   frame.setSize(w,h)
   soft.setSize(Math.ceil(w/2),Math.ceil(h/2))
@@ -183,7 +195,7 @@ function cityLens(renderer,scene,camera){
   uniforms.night.value=+night
   uniforms.city.value=+map
   renderer.setRenderTarget(frame)
-  renderer.render(scene,camera)
+  drawWorld(interior)
   quad.material=gather
   uniforms.haze.value=null
   renderer.setRenderTarget(soft)

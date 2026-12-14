@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<link rel="icon" href="data:,"><title>云湾公交 · 滨河环线</title>
+<link rel="icon" href="data:,"><title>云湾公交 · 山湖之旅</title>
 <style>
 *{box-sizing:border-box;user-select:none;touch-action:none}
 body{margin:0;color:white;font:600 15px system-ui;overflow:hidden;background:#163553}
@@ -20,12 +20,49 @@ b{color:#032641;background:#43efee;border-radius:10px;padding:3px 9px;margin-rig
 @media(max-width:520px){#meter{position:fixed;bottom:85px;right:10px}#pad button{padding:10px;font-size:16px}#pad{gap:4px}#route{max-width:75vw}#go{padding:10px 8px}}
 @media(pointer:fine) and (min-width:900px){#pad{display:none}}
 @media(max-height:460px){#mini{width:66px;bottom:76px}#note{top:auto;bottom:75px;font-size:12px}aside{top:9px;right:9px;left:auto}nav{top:9px}#route,button,a{font-size:12px;padding:8px}#pad button{font-size:14px;padding:9px}}
+#inside[aria-pressed=true]{background:#007c83}
+@media(max-width:945px){aside{top:60px;left:10px;right:auto;gap:4px}aside button{padding:8px;font-size:13px}#note{top:108px}}
+@media(max-width:365px){aside button{padding:7px 5px;font-size:12px}}
+#aisle{position:fixed;bottom:20px;left:16px;z-index:3}
+@media(max-width:900px),(pointer:coarse){#aisle{bottom:85px;left:10px}}
+#depot{background:#0a696f}
+@media(max-width:1070px){aside{top:60px;left:10px;right:auto;gap:4px;flex-wrap:wrap;max-width:96vw}aside button{padding:8px;font-size:13px}#note{top:107px}}
+@media(max-width:430px){aside button{padding:7px 5px;font-size:12px}#note{top:102px;max-width:92vw}}
+@media(max-width:337px){#note{top:140px}}
+@media(max-width:540px){nav{left:6px;gap:3px}nav button,nav a{padding:9px 6px;font-size:12px}#tour{white-space:nowrap}}
+#dispatch{width:min(515px,95vw);max-height:92dvh;overflow:auto;touch-action:pan-y;color:#f9faf3;border:1px solid #bcf5ff78;border-radius:24px;background:linear-gradient(145deg,#12324b,#071c31);padding:18px;box-shadow:0 15px 65px #001b39aa}
+#dispatch *{touch-action:pan-y}
+#dispatch::backdrop{background:#06172988}
+#dispatch h2{font-size:21px;margin:3px 0 12px}
+#closePlan{float:right;padding:5px 12px}
+#fleetList,#places,#travelActions{display:flex;flex-wrap:wrap;gap:6px}
+#fleetList button,#places button{padding:7px 12px;font-size:13px}
+#plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}
+#plans button{text-align:left;border-radius:15px;padding:12px;line-height:1.45}
+#dispatch [aria-pressed=true],#pick,#returnBus,#lookout{background:#087675;border-color:#66f9e2}
+#plans small{display:block;font-size:12px;color:#cfebe9;margin-top:4px}
+#timing,#roam small{font-size:12px;color:#beeee9;margin:10px 0}
+#lookout{position:fixed;left:50%;transform:translateX(-50%);bottom:26%;z-index:4}
+#roam,.exploring :is(footer,aside,nav,#aisle,#note,#pin,#mini){display:none!important}
+.exploring #roam{display:block!important;position:fixed;top:12px;left:12px;right:12px;z-index:4}
+#roam small{display:inline-block;background:#061b31cf;padding:5px 9px;border-radius:8px}
+#returnBus{float:right}
+.exploring #pad{display:flex!important}
+@media(max-width:480px){#plans button{font-size:14px;padding:9px}#dispatch{padding:13px}#places button{font-size:12px;padding:6px}}
 </style>
-<nav><a href="index.html">车库</a><button id="route"></button></nav>
-<aside><button id="weather">晴天</button><button id="sound">开启声音</button><button id="view">视角</button><button id="pause">暂停</button><button id="rate">1×</button></aside>
+<nav><a href="index.html">车库</a><button id="route"></button><button id="tour" title="切换线路">选线路 ▾</button></nav>
+<aside><button id="weather">晴天</button><button id="sound">开启声音</button><button id="inside" title="进入或退出车厢 (C)" aria-keyshortcuts="C">车厢 C</button><button id="view" title="循环切换视角 (V)" aria-keyshortcuts="V">视角</button><button id="pause">暂停</button><button id="depot">总站</button><button id="rate">1×</button></aside>
+<dialog id="dispatch" aria-labelledby="titlePlan">
+<button id="closePlan" aria-label="关闭">×</button><h2 id="titlePlan">车队排班</h2>
+<div id="fleetList"></div><div id="plans"></div><p id="timing"></p>
+<div id="travelActions"><button id="pick"></button><button id="explore">自由探索</button></div>
+</dialog>
+<button hidden id="lookout">停车观景</button>
+<div id="roam"><button id="returnBus">返回公交</button><div id="places"></div><small>拖动环视 · 滚轮或双指缩放 · WASD 移动 · Q / E 升降</small></div>
 <canvas id="mini" width="240" height="240"></canvas>
 <div id="note"></div>
 <div id="pad"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="s">刹车</button><button data-key="w">加速</button></div>
+<button id="aisle" hidden aria-keyshortcuts="B" title="切换车内位置 (B)">移到中段 B</button>
 <footer><div id="meter" class="glass"><span id="speed"></span> km/h</div><button id="go"></button></footer>
 <script src="three.min.js"></script>
-<script src="model.js"></script><script src="lighting.js"></script><script src="district.js"></script><script src="announcer.js"></script><script src="river.js"></script></html>
+<script src="model.js"></script><script src="lighting.js?v=trips4"></script><script src="district.js?v=trips4"></script><script src="announcer.js?v=trips4"></script><script src="interior.js?v=trips4"></script><script src="operations.js?v=trips4"></script><script src="scenic.js?v=trips4"></script><script src="trips.js?v=trips4"></script><script src="lake.js?v=trips4"></script><script src="river.js?v=trips4"></script></html>
