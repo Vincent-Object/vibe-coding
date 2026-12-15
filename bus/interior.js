@@ -2,15 +2,18 @@
 
 // Local coordinates match buildBus: front -Z, rear +Z, boarding side +X.
 // Keep lighting independent from the street so faces stay readable at night.
-function passengerCabin(){
+function passengerCabin(config,upper){
+ const outdoor=upper&&config.model==='open'
+ const short=config.model==='mini'
+
  const room=new T.Scene(), shell=new T.Group(), fittings=new T.Group()
  room.add(shell)
  shell.add(fittings)
  const sphere=new T.SphereGeometry(1,16,12)
  const ring=new T.TorusGeometry(1,.115,8,24)
  const seats=[],straps=[],doors=[]
- const amber=0xffb12c, trim=0x23455c, ivory=0xf3eee0
- const box=(...args)=>part(fittings,...args)
+ const amber=config.mods.rail||0xffb12c, trim=0x23455c, ivory=0xf3eee0
+ const box=(...args)=>outdoor&&args[1]>1.45?{}:part(fittings,...args)
  function oval(parent,x,y,z,w,h,d,c){
   return part(parent,x,y,z,w,h,d,c,sphere)
  }
@@ -42,12 +45,12 @@ function passengerCabin(){
    box(side*1.285,2.02,z,.105,1.27,.1,trim)
    box(side*1.22,2.02,z,.054,1.27,.055,ivory)
   }
-  box(side*.47,2.68,0,.026,8.12,.026,amber,cylinder).rotation.x=Math.PI/2
+  if(!outdoor)box(side*.47,2.68,0,.026,8.12,.026,amber,cylinder).rotation.x=Math.PI/2
   for(const z of [-2.94,-.2,2.42,3.92]){
    pole(side*.47,1.58,z,2.28)
    for(const y of [.5,2.66])box(side*.47,y,z,.044,.089,.044,trim,cylinder)
   }
-  for(let i=0;i<7;i++){
+  if(!outdoor)for(let i=0;i<7;i++){
    const handle=new T.Group()
    handle.position.set(side*.47,2.68,-1.96+i*.91)
    part(handle,0,-.092,0,.04,.22,.022,trim)
@@ -62,6 +65,7 @@ function passengerCabin(){
   box(0,1.42,z,2.65,.08,.12,trim)
   for(const x of [-1.18,1.18])box(x,2,z,.16,1.2,.1,trim)
  }
+ if(!upper){
  // Sliding glass front door, ticket reader and driver console.
  for(const s of [-1,1]){
   const door=new T.Group()
@@ -76,9 +80,13 @@ function passengerCabin(){
  pole(.39,1.51,-3.37,2.12)
  cushion(fittings,.39,1.56,-3.37,.26,.4,.18,.04,teal)
  box(.39,1.61,-3.27,.2,.17,.015,0x8affea,cube,true)
+ }else{
+  box(1.29,.93,-3.42,.095,.96,1.38,0xc3d6db)
+  box(1.23,1.42,-3.42,.17,.09,1.38,trim)
+ }
  // Wide individual seats and a three-place rear bench.
  function seat(x,z,priority=false){
-  const color=priority?0xf07947:0x188bad
+  const color=config.mods.seat||(priority?0xf07947:0x188bad)
   box(x,.675,z,.15,.45,.19,trim)
   box(x,.49,z,.47,.065,.4,trim)
   cushion(fittings,x,.87,z,.702,.165,.68,.075,color)
@@ -101,16 +109,18 @@ function passengerCabin(){
  frontBoard.rotation.y=0
  frontBoard.position.z=-3.94
  shell.add(frontBoard)
+ board.visible=!outdoor;frontBoard.visible=!upper
  // Driver and partition viewed from the aisle.
- cushion(fittings,-.76,.89,-3.16,.65,.15,.64,.061,trim)
- cushion(fittings,-.76,1.28,-2.91,.69,.87,.14,.06,trim)
- oval(fittings,-.76,1.41,-3.17,.266,.419,.19,0x216697)
- oval(fittings,-.76,1.947,-3.19,.278,.297,.254,0xe7a573)
- oval(fittings,-.76,2.04,-3.11,.29,.257,.229,0x433030)
- oval(fittings,-.76,2.211,-3.19,.315,.162,.305,navy)
- oval(fittings,-.76,2.174,-3.41,.28,.037,.199,0x1d4168)
- for(const side of [-1,1])oval(fittings,-.76+side*.24,1.57,-3.413,.077,.097,.283,0x216697)
-
+ if(!upper){
+  cushion(fittings,-.76,.89,-3.16,.65,.15,.64,.061,trim)
+  cushion(fittings,-.76,1.28,-2.91,.69,.87,.14,.06,trim)
+  oval(fittings,-.76,1.41,-3.17,.266,.419,.19,0x216697)
+  oval(fittings,-.76,1.947,-3.19,.278,.297,.254,0xe7a573)
+  oval(fittings,-.76,2.04,-3.11,.29,.257,.229,0x433030)
+  oval(fittings,-.76,2.211,-3.19,.315,.162,.305,navy)
+  oval(fittings,-.76,2.174,-3.41,.28,.037,.199,0x1d4168)
+  for(const side of [-1,1])oval(fittings,-.76+side*.24,1.57,-3.413,.077,.097,.283,0x216697)
+ }
  let lastText=''
  function updateBoard(text){
   if(lastText===text)return
@@ -201,6 +211,8 @@ function passengerCabin(){
  function update(bus,time,yaw,pitch,aisle){
   shell.position.copy(bus.g.position)
   shell.quaternion.copy(bus.g.quaternion)
+  shell.scale.set(1,upper?.68:1,short?.74:1)
+  shell.position.add(V(0,upper?2.58:0,short?-.8814:0).applyQuaternion(shell.quaternion))
   shell.updateMatrixWorld(true)
   const sway=Math.sin(time*2.4)*bus.v*.003
   for(const [i,h] of straps.entries())h.rotation.z=sway+.015*Math.sin(i+time*2)

@@ -1,7 +1,7 @@
 'use strict'
 
 // The player hears one vehicle. Never queue a reminder behind an earlier stop.
-function createAnnouncer(audioContext) {
+function createAnnouncer(audioContext, introEnabled = () => true) {
  const synth = window.speechSynthesis
  const boarding = [
   '请先下后上', '上车请刷卡', '请有序上车',
@@ -19,8 +19,10 @@ function createAnnouncer(audioContext) {
  let stopCount = 0
  let yielding=false
  let tones = []
+ let tapBuffer,reader
 
  function cancel() {
+  stopReader()
   synth?.cancel()
   for (const tone of tones) tone.stop()
   tones = []
@@ -77,15 +79,16 @@ function createAnnouncer(audioContext) {
    if (phase !== 'boarding' && phase !== 'closing') {
     phase = 'boarding'
     station = bus.last
+    const intro = introEnabled() ? '我是司机邱胡杨。' : ''
     if(station.terminal){
-     say('我是司机邱胡杨。终点站，云湾公交总站到了。请全体乘客下车，感谢您的乘坐！',7,1.15)
+     say(intro + '终点站，云湾公交总站到了。请全体乘客下车，感谢您的乘坐！',7,1.15)
     }else if(station.origin){
-     say('我是司机邱胡杨。欢迎乘坐'+route+'路，本站是云湾公交总站，请有序上车。',5,1.18)
+     say(intro + '欢迎乘坐'+route+'路，本站是云湾公交总站，请有序上车。',5,1.18)
     }else{
     const reminder = station.lookout?'可点击停车观景，欣赏青山湖全景':boarding[stopCount++ % boarding.length]
     if (bus.hold > 1.4) {
      const short = fast || bus.hold < 2.9
-     const arrival = '我是司机邱胡杨。' + station.name + '到了'
+     const arrival = intro + station.name + '到了'
      say(arrival + (short ? '。' : '，' + reminder + '。'), bus.hold / rate, fast ? 1.3 : 1.14)
     }
    }
@@ -123,5 +126,46 @@ function createAnnouncer(audioContext) {
   }
   return performance.now() < until ? message : ''
  }
- return {update, cancel}
+ function stopReader(){
+  if(!reader)return
+  reader.onended=null
+  reader.stop()
+  reader=null
+ }
+ function readerSound(ctx){
+  // Plastic card impact, casing resonance and a short piezo confirmation beep.
+  const hz=ctx.sampleRate,buffer=ctx.createBuffer(1,Math.ceil(.24*hz),hz)
+  const samples=buffer.getChannelData(0)
+  for(let i=0;i<samples.length;i++){
+   const t=i/hz,w=2*Math.PI*t
+   samples[i]=(.24*Math.sin(640*w)+.13*Math.sin(1150*w))*Math.exp(-112*t)
+     +.26*(Math.random()-.5)*Math.exp(-250*t)
+   const u=t-.048
+   if(u<0)continue
+   const phase=2*Math.PI*2120*u
+   const envelope=Math.min(1,u/.003)*Math.exp(-Math.max(0,u-.128)*100)
+   samples[i]+=.115*envelope*(Math.sin(phase)+.16*Math.sin(phase*2)+.08*Math.sin(phase*3))
+  }
+  return buffer
+ }
+ function payment(amount,card,fast){
+  const ctx=audioContext()
+  if(!ctx||ctx.state!=='running')return
+  stopReader()
+  tapBuffer??=readerSound(ctx)
+  reader=ctx.createBufferSource()
+  reader.buffer=tapBuffer
+  reader.connect(ctx.destination)
+  // Wait for the reader to finish. Keep the existing station announcement.
+  reader.onended=()=>{
+   reader=null
+   if(ctx.state!=='running'||!synth||!window.SpeechSynthesisUtterance)return
+   const line=new SpeechSynthesisUtterance(card+'，到账'+amount+'元。')
+   line.lang='zh-CN'
+   line.rate=fast?2:1.24
+   synth.speak(line)
+  }
+  reader.start()
+ }
+ return {update, cancel, payment}
 }

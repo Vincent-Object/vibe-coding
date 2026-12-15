@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" preserveAspectRatio="xMidYMid slice">
+<defs>
+<g id="cloud" fill="#fff"><ellipse rx="64" ry="13"/><circle cx="-25" cy="-10" r="19"/><circle cy="-17" r="25"/><circle cx="28" cy="-7" r="16"/></g>
+<pattern id="windows" width="16" height="18" patternUnits="userSpaceOnUse"><path d="M3 2h9v10H3z" fill="#b1e1f0"/></pattern>
+<g id="town"><path id="blocks" d="M0 245V123h44v43h16v-67h45v91h18v-54h47v33h17v-29h52v105z" fill="#8ac6df"/><use href="#blocks" fill="url(#windows)" style="fill:url(#windows)"/><path fill="url(#windows)" d="M0 245V123h44v43h16v-67h45v91h18v-54h47v33h17v-29h52v105z"/></g>
+<g id="tree"><rect x="-4" y="-37" width="8" height="44" rx="3" fill="#967457"/><path fill="#428e66" d="M-28-36l9-32 18-8 20 13 8 28-22 14-22-1z"/><path fill="#7fbc57" d="M-28-36l9-32 18-8 14 19-10 21-20 14z"/></g>
+</defs>
+<circle cx="578" cy="76" r="46" fill="#ffe282"/><use href="#cloud" transform="translate(606 104) scale(.85)"/><use href="#cloud" transform="translate(152 84) scale(.72)"/><use href="#cloud" opacity=".7" transform="translate(330 114) scale(.55)"/>
+<path fill="#88c9bb" d="M0 228Q80 124 181 174T391 177T553 162T720 185V250H0z"/>
+<use href="#town" transform="translate(-12 32) scale(.84)"/><use href="#town" transform="translate(755 56) scale(-.79 .79)"/>
+<path fill="#9ed36f" d="M0 212Q180 260 350 237T720 213V302H0z"/>
+<path fill="#80be68" d="M0 243Q173 225 315 258T720 240V307H0z"/>
+<use href="#tree" x="44" y="251"/><use href="#tree" transform="translate(94 250) scale(.69)"/><use href="#tree" x="666" y="249"/><use href="#tree" transform="translate(622 255) scale(.66)"/>
+<path fill="#c9e1e7" d="M0 280H720V400H0z"/><path stroke="#f4ffff" stroke-width="6" stroke-dasharray="34 16" d="M0 312H720"/></svg>

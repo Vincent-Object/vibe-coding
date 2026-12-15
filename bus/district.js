@@ -427,10 +427,11 @@ function waterfront(){
 }
 
 // Passengers face down the platform while waiting and turn toward the front door.
-function traveller(index){
+function traveller(index,paying=false){
  const a=new T.Group()
  const skin=[0xe5a375,0xffbe86,0xffc592][index]
  const coat=[0x3976a4,0xe36942,0xffbb28][index]
+ const arm=paying?new T.Group():null
  const hair=[0x312736,0x62382c,0x422638][index]
  const round=new T.SphereGeometry(1,12,8)
  const shape=(x,y,z,w,h,d,color)=>part(a,x,y,z,w,h,d,color,round)
@@ -454,8 +455,19 @@ function traveller(index){
   shape(-.299,1.56,side*.115,.034,.059,.032,navy)
   shape(-.268,1.466,side*.174,.025,.035,.052,0xe48a68)
   shape(.014,1.54,side*.323,.086,.082,.07,skin)
-  shape(-.054,1.065,side*.246,.122,.231,.104,coat).rotation.z=-.32
-  shape(-.185,.927,side*.25,.09,.094,.09,skin)
+  if(arm&&side===1){
+   arm.position.set(0,1.22,.25)
+   a.add(arm)
+   part(arm,0,-.23,0,.112,.27,.104,coat,round)
+   part(arm,0,-.47,0,.09,.11,.1,skin,round)
+   part(arm,0,-.565,0,.21,.035,.31,0xffbd33)
+   part(arm,0,-.59,0,.18,.018,.28,0xffd34d,cube,true)
+   part(arm,.036,-.605,0,.038,.01,.24,navy)
+   joinParts(arm)
+  }else{
+   shape(-.054,1.065,side*.246,.122,.231,.104,coat).rotation.z=-.32
+   shape(-.185,.927,side*.25,.09,.094,.09,skin)
+  }
   if(index===1)shape(.23,1.47,side*.26,.153,.245,.127,hair)
  }
  for(let j=0;j<3;j++)shape(-.28+j*.027,.76+j*.15,0,.029,.029,.029,cream)
@@ -473,7 +485,7 @@ function traveller(index){
  joinParts(umbrella)
  joinParts(a)
  a.scale.setScalar([1,.92,.77][index])
- return {a,umbrella,legs}
+ return {a,umbrella,legs,arm}
 }
 
 // Covered market: ridged tiled roofs, recessed timber fronts and paper lanterns.

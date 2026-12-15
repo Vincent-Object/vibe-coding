@@ -218,7 +218,7 @@ for(const station of allStops){
  part(g,-1.35,3.3,0,.18,.31,7.25,0x263743)
  const people=[]
  for(let k=0;k<3;k++){
- const person=traveller(k)
+ const person=traveller(k,true)
  g.add(person.a)
  people.push(person)
  }
@@ -227,7 +227,7 @@ for(const station of allStops){
  exiting.rotation.y=-1.8
  exiting.visible=false
  g.add(exiting)
- Object.assign(station,{people,exiting})
+ Object.assign(station,{people,exiting,platform:g})
 }
 // Park pond, walking paths, sports ground and planted riverbanks.
 put(34,-.18,0,11,.2,21,0xf1d597,cylinder)
@@ -283,7 +283,20 @@ groundShadows()
 bake()
 const query=new URLSearchParams(location.search)
 const transfer=new URLSearchParams(location.hash.slice(1)).get('fleet')
-let fleet=JSON.parse(transfer||localStorage.getItem('dispatchBuses')||'[]')
+const embedded=query.has('embed')&&parent!==window
+let purse=embedded?JSON.parse(new URLSearchParams(location.hash.slice(1)).get('wallet')):Wallet.read()
+let lastTap=null
+if(embedded){
+ document.querySelector('nav a').onclick=e=>{e.preventDefault();parent.postMessage('garage','*')}
+ window.addEventListener('message',e=>{
+  if(e.source===parent&&e.data==='save-error')$('saving').textContent='钱包保存失败，请检查存储空间'
+ })
+}else{
+ const refreshWallet=()=>{purse=Wallet.read();lastTap=null;$('income').dataset.state=''}
+ window.addEventListener('pageshow',refreshWallet)
+ window.addEventListener('storage',e=>{if(e.key==='yunwan.collection.1')refreshWallet()})
+}
+let fleet=transfer?JSON.parse(transfer):Wallet.active(purse,query.get('id'))
 if(!fleet.length)fleet=[{route:'101',color:'#ef5048'}]
 fleet=fleet.slice(0,8).map(b=>({...b,route:String(b.route).slice(0,6),color:/^#[a-f0-9]{6}$/i.test(b.color)?b.color:'#ef5048'}))
 // Reserve vehicles are local to the simulation; the garage remains unchanged.
@@ -292,11 +305,15 @@ for(const [route,color] of [['102','#229984'],['103','#ef9d2a'],['105','#4588cc'
  if(!fleet.some(b=>b.route===route))fleet.push({id:'reserve'+route,route,color})
 }
 let current=Math.max(0,fleet.findIndex(b=>String(b.id)===query.get('id')))
-const buses=fleet.map(({route,color},i)=>{
- const model=buildBus({route,color})
+const buses=fleet.map((config,i)=>{
+ const model=buildBus(config)
+ // Contactless reader on the entry handrail.
+ part(model.g,1.42,1.01,-3.14,.067,.93,.067,metal,cylinder)
+ part(model.g,1.43,1.46,-3.14,.16,.46,.37,navy)
+ part(model.g,1.52,1.46,-3.14,.024,.32,.27,0x43f5ca,cube,true)
  joinParts(model.g,[...model.doors,...model.wheels,...model.lamps])
  scene.add(model.g)
- return {...model,d:i*length/fleet.length,v:0,lane:1.95,hold:0,door:0,last:null}
+ return {...model,paid:0,d:i*length/fleet.length,v:0,lane:1.95,hold:0,door:0,last:null}
 })
 // Signal-controlled crossings on straight sections of the loop.
 let simTime=0
@@ -414,7 +431,7 @@ let climate=0,mode=query.has('drive')?1:0,paused=false,rate=1,auto=true,zoom=1,o
 function forecast(n){
  climate=n%5
  const night=climate===2||climate===3
- $('weather').textContent=['晴天','黄昏','夜晚','雨夜','小雪'][climate]
+ $('weather').selectedIndex=climate
  scene.background=new T.Color([0xb7dceb,0xffba86,0x253864,0x2a487c,0xbbd2df][climate])
  dome.material.uniforms.horizon.value.copy(scene.background)
  dome.material.uniforms.zenith.value.setHex([0x297ed1,0x8d699a,0x081023,0x0d193c,0x889daa][climate])
@@ -434,23 +451,50 @@ function forecast(n){
  for(const stop of allStops)for(const p of stop.people)p.umbrella.visible=rain.visible
 }
 forecast(0)
-$('weather').onclick=()=>forecast(climate+1)
+$('weather').onchange=()=>forecast($('weather').selectedIndex)
+const settings=$('settings'),driverIntro=$('driverIntro')
+$('settingsButton').onclick=()=>{
+ keys.clear()
+ settings.showModal()
+}
+settings.onclick=e=>{
+ if(e.target!==settings)return
+ const r=settings.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)settings.close()
+}
+const introEnabled=()=>driverIntro.getAttribute('aria-checked')==='true'
+try{driverIntro.setAttribute('aria-checked',localStorage.getItem('yunwan.driverIntro')!=='false')}catch{}
+driverIntro.onclick=()=>{
+ driverIntro.setAttribute('aria-checked',!introEnabled())
+ try{localStorage.setItem('yunwan.driverIntro',String(introEnabled()))}catch{}
+}
+const subtraction=$('subtraction')
+function showSubtraction(enabled){
+ subtraction.setAttribute('aria-checked',enabled)
+ $('inverse').hidden=!enabled
+}
+try{showSubtraction(localStorage.getItem('yunwan.subtraction')==='true')}catch{showSubtraction(false)}
+subtraction.onclick=()=>{
+ showSubtraction($('inverse').hidden)
+ try{localStorage.setItem('yunwan.subtraction',String(!$('inverse').hidden))}catch{}
+}
 let ctx,osc,gain
-const announcer=createAnnouncer(()=>ctx)
+const announcer=createAnnouncer(()=>ctx,introEnabled)
 window.addEventListener('pagehide',announcer.cancel)
 $('sound').onclick=async()=>{
  if(!ctx){
  ctx=new AudioContext();osc=ctx.createOscillator();gain=ctx.createGain()
  gain.gain.value=.025;osc.connect(gain).connect(ctx.destination);osc.start()
  }else if(ctx.state==='running'){announcer.cancel();await ctx.suspend()}else await ctx.resume()
- $('sound').textContent=ctx.state==='running'?'关闭声音':'开启声音'
+ $('sound').setAttribute('aria-checked',ctx.state==='running')
  if(!paused && ctx.state==='running'){
   const b=buses[current], {target,dist}=next(b)
   announcer.update(b,target,dist,rate)
  }
 }
 let depotView=false,lookAhead=0
-let salon,returnMode=1,tilt=-.09,aisle=0
+const cabins=new WeakMap()
+let upper=false,salon,returnMode=1,tilt=-.09,aisle=0
 function updateUI(){
  $('go').textContent=!mode?'驾驶此车':auto?'接管驾驶':'自动驾驶'
  $('view').textContent=['跟车','驾驶舱','车厢','沙盘'][mode]
@@ -458,6 +502,9 @@ function updateUI(){
  $('inside').textContent=mode===3?'退出 C':'车厢 C'
  $('inside').setAttribute('aria-pressed',String(mode===3))
  $('inside').hidden=mode===2
+ if(!buses[current].tall)upper=false
+ $('deck').hidden=mode!==3||!buses[current].tall
+ $('deck').textContent=upper?'下楼':'上楼'
  $('aisle').hidden=mode!==3
  $('aisle').textContent=['移到中段 B','移到后排 B','回到前排 B'][aisle]
  $('mini').hidden=!mode||mode===3
@@ -471,12 +518,15 @@ function changeView(m){
  depotView=false
  $('depot').textContent='总站'
  if(m===3){
-  salon??=passengerCabin()
+  upper=false
   returnMode=mode
   aisle=0
   tilt=-.09
  }
- mode=m;zoom=1;orbit=0;rate=1;$('rate').textContent='1×';if(!m)auto=true;updateUI()}
+ mode=m;zoom=1;orbit=0;rate=1;$('rate').textContent='沙盘速度 1×';if(!m)auto=true;updateUI()}
+$('deck').onclick=()=>{
+ upper=!upper;aisle=0;tilt=-.07;orbit=upper?Math.PI:0;zoom=1;updateUI()
+}
 $('aisle').onclick=()=>{
  if(mode!==3)return
  aisle=(aisle+1)%3
@@ -501,7 +551,7 @@ $('go').onclick=()=>{
  updateUI()
 }
 $('route').onclick=()=>{current=(current+1)%buses.length;auto=true;updateUI()}
-$('rate').onclick=()=>{rate=3-rate;$('rate').textContent=rate+'×'}
+$('rate').onclick=()=>{rate=3-rate;$('rate').textContent='沙盘速度 '+rate+'×'}
 $('pause').onclick=()=>{paused=!paused;if(paused)announcer.cancel();$('pause').textContent=paused?'继续':'暂停'}
 updateUI()
 const keys=new Set()
@@ -513,7 +563,7 @@ function press(k){
 const key=e=>({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase())
 onkeydown=e=>{
  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
- if($('dispatch').open)return
+ if(settings.open||$('dispatch').open)return
  if(explorer){if(e.code==='Escape')leaveExplore();else press(key(e));return}
  if(e.code==='KeyC')changeView(mode===3?returnMode:3)
  else if(e.code==='KeyB'&&mode===3)$('aisle').click()
@@ -635,6 +685,68 @@ function roadBlend(b){
  if(!onRing(b))return 0
  return T.MathUtils.smoothstep(wrap(b.d-exit),-6,12)*T.MathUtils.smoothstep(wrap(entry-b.d),0,15)
 }
+// Use elapsed simulation time for both the animation and the fare ledger.
+const tapTime=i=>4.9+i*2.45
+function beginBoarding(b,duration=13){
+ b.hold=b.boardingDuration=duration
+ b.paid=0
+
+ b.cards=Math.random()<.5?['普通卡','老年卡','学生卡']:['老年卡','普通卡','学生卡']
+}
+function boardingPose(b,i,arm){
+ const t=b.boardingDuration-b.hold-tapTime(i)
+ const raise=T.MathUtils.smoothstep(t,-.5,-.04)*(1-T.MathUtils.smoothstep(t,.19,.49))
+ arm.rotation.z=-.3-raise*(1.22+(1-arm.parent.scale.x)*2)
+ return .75*T.MathUtils.smoothstep(t,-1.39,-.38)+.25*T.MathUtils.smoothstep(t,.22,.58)
+}
+function collectFares(b,player){
+ const boarding=b.hold>0&&(b.phase==='loading'||onRing(b))
+ const elapsed=boarding?b.boardingDuration-b.hold:0
+ const count=b.phase==='loading'?b.waiters.length:b.last?.people?.length||0
+ while(boarding&&b.paid<count&&elapsed>=tapTime(b.paid)){
+  const amount=1+Math.floor(Math.random()*10)
+  b.paid++
+  if(!player||explorer)continue
+  try{
+   if(embedded){
+    parent.postMessage({fare:amount},'*')
+    purse.balance+=amount
+   }else purse=Wallet.credit(amount)
+   lastTap={b,amount,cards:b.cards,index:b.paid}
+   if(purse.wish){
+    const goal=Wallet.design(purse.wish)
+    if(purse.balance>=goal.price&&purse.balance-amount<goal.price){
+     $('reward').textContent='★ 攒够啦！可以去买'+goal.name+'了'
+     $('reward').hidden=false
+     setTimeout(()=>$('reward').hidden=true,4500)
+    }
+   }
+  }catch{
+   $('saving').textContent='钱包保存失败，请检查存储空间'
+   continue
+  }
+  if(!paused&&!$('dispatch').open)announcer.payment(amount,b.cards[b.paid-1],rate>1)
+ }
+ if(!player)return
+ const amount=lastTap?.b===b?lastTap.amount:0
+ const since=elapsed-tapTime(b.paid-1)
+ const upcoming=boarding&&b.paid<count&&tapTime(b.paid)-elapsed<.69
+ const received=boarding&&amount>0&&lastTap.cards===b.cards&&lastTap.index===b.paid&&since<1.7
+ const panel=$('income')
+ panel.classList.toggle('tapping',upcoming)
+ panel.classList.toggle('received',received)
+ const key=[current,purse.balance,b.paid,upcoming,received,boarding].join('/')
+ if(panel.dataset.state===key)return
+ panel.dataset.state=key
+ if(purse.wish){
+  const v=Wallet.design(purse.wish),left=v.price-purse.balance
+  $('saving').innerHTML='♥ '+v.name+(left>0?' · 还差 '+left+' 元':' · 攒够啦！')+'<progress value="'+purse.balance+'" max="'+v.price+'"></progress>'
+ }else $('saving').replaceChildren()
+ $('total').textContent=purse.balance.toLocaleString('zh-CN')+' 元'
+ $('fareStatus').textContent=upcoming?'请刷卡':received?b.cards[b.paid-1]+' · 到账 '+amount+' 元':'我的钱包'
+ $('inverse').textContent=amount?purse.balance+' − '+amount+' = '+(purse.balance-amount)+' 元':''
+ $('equation').textContent=amount?(purse.balance-amount)+' + '+amount+' = '+purse.balance+' 元':'等待乘客刷卡'
+}
 function step(b,dt){
  const player=b===buses[current],manual=player&&!auto
  if(b.phase==='parked'&&b.pending)setTrip(b,b.pending)
@@ -647,7 +759,7 @@ function step(b,dt){
  }else{
  if(b.hold>0)b.hold=Math.max(0,b.hold-(b===viewHold?0:dt))
  else if(dt&&!target.terminal&&Math.abs(dist)<2.5&&b.v<.35&&b.lane>=1.3){
- b.hold=target.lookout?12:4;b.last=target;if(target.lake)b.k=target.d+.01;else b.d=target.d+.01;b.v=0
+ beginBoarding(b,target.lookout?14:13);b.last=target;if(target.lake)b.k=target.d+.01;else b.d=target.d+.01;b.v=0
 
  }
  if(b.hold>0||b.door>.05)b.v=0
@@ -686,6 +798,7 @@ function step(b,dt){
   movingOn(b,'inbound');yardPose(b)
  }
  }
+ collectFares(b,player)
  b.g.scale.setScalar(mode?1:1+.25*roadBlend(b))
  b.g.rotation.x=T.MathUtils.damp(b.g.rotation.x,(b.grade||0)+(b.v<before?-.018:0),10,dt)
  b.door=T.MathUtils.damp(b.door,b.hold>.6?1:0,8,dt)
@@ -697,7 +810,7 @@ function step(b,dt){
  const crossing=pedestrianAhead(b)
  const status=yardLabel(b)
  $('tour').textContent=itineraries[b.trip].short+'线 ▾'
- $('lookout').hidden=!(b.hold>1.2&&b.last?.lookout&&!explorer)
+ $('lookout').hidden=!(b.paid===3&&b.hold>1.2&&b.last?.lookout&&!explorer)
  $('route').lastChild.textContent=status||(!mode?itineraries[b.trip].name+' ▾':b.hold?b.last.name+' · '+(b.hold>.6?'上下客':'关门'):'下一站 · '+target.name+' '+Math.max(0,Math.round(dist))+' m')
  $('speed').textContent=Math.round(b.v*3.6)
  $('go').textContent=!mode?'驾驶此车':b.phase==='parked'?(b.ready<0?'已排队':'现在发车'):auto?'接管驾驶':'自动驾驶'
@@ -709,6 +822,25 @@ function step(b,dt){
  wheel.rotation.z=-steer*.45
  if(osc)osc.frequency.value=paused?0:45+b.v*10
  }
+}
+const entryCamera=new T.PerspectiveCamera(43,1,.05,40)
+function drawBoardingView(bus){
+ const box=$('boardingView')
+ const show=!explorer&&bus.hold>1.45&&(bus.phase==='loading'||onRing(bus))&&bus.boardingDuration-bus.hold>2.75&&innerHeight>315
+ if(box.hidden===show)box.hidden=!show
+ if(!show)return
+ const r=box.getBoundingClientRect()
+ entryCamera.aspect=r.width/r.height
+ entryCamera.updateProjectionMatrix()
+ entryCamera.position.copy(bus.g.localToWorld(V(3.45,2.3,-1.44)))
+ entryCamera.lookAt(bus.g.localToWorld(V(1.84,1.38,-3.3)))
+ const visible=bus.g.visible,driver=cabin.visible
+ bus.g.visible=true;cabin.visible=false
+ const rect=new T.Vector4(r.left,innerHeight-r.bottom,r.width,r.height)
+ renderer.setViewport(rect);renderer.setScissor(rect);renderer.setScissorTest(true)
+ renderer.render(scene,entryCamera)
+ renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)
+ bus.g.visible=visible;cabin.visible=driver
 }
 const lens=cityLens(renderer,scene,camera)
 const clock=new T.Clock()
@@ -728,16 +860,20 @@ function simulate(dt){
  for(const b of buses)step(b,dt)
  for(const s of allStops){
  const bus=buses.find(b=>b.last===s&&b.hold)
- const out=bus?T.MathUtils.clamp((3.6-bus.hold)/2.5,0,1):0
+ const out=bus?T.MathUtils.clamp((bus.boardingDuration-bus.hold-.4)/2.5,0,1):0
+ const tap=bus?s.platform.worldToLocal(bus.g.localToWorld(V(2.14,.3,-3.39))):null
  s.exiting.visible=out>0&&out<1
  s.exiting.position.set(-2.86+out*2,0,1+out*3)
- s.people.forEach(({a,legs,umbrella},i)=>{
- let t=bus?T.MathUtils.clamp((3.6-bus.hold-i*.56)/1.5,0,1):0
+ s.people.forEach(({a,legs,umbrella,arm},i)=>{
+ const t=bus?boardingPose(bus,i,arm):0
+ if(!bus)arm.rotation.z=-.3
  a.visible=t<1
  const waitingX=[-1.72,-.65,-1.76][i]
- const dx=T.MathUtils.smoothstep(t,.62,1)
- a.position.set(T.MathUtils.lerp(waitingX,-2.93,dx),.024*Math.abs(Math.sin(simTime*10))*Number(t>0),T.MathUtils.lerp(i*2.23-1.9,-3.4,Math.min(1,t*1.32)))
- a.rotation.y=t>0?-1.32+dx*1.32:.83+.11*i
+ const walk=Math.min(1,t/.75),enter=T.MathUtils.smoothstep(t,.75,1)
+ a.position.set(T.MathUtils.lerp(waitingX,(tap?.x??0)-i*.08,walk)-enter,
+  .024*Math.abs(Math.sin(simTime*10))*Number(t>0)+(tap?.y??0)*walk+.16*enter,
+  T.MathUtils.lerp(i*2.23-1.9,tap?.z??0,Math.min(1,t/.68)))
+ a.rotation.y=t>0?-1.32*(1-T.MathUtils.smoothstep(t,.35,.7)):.83+.11*i
  legs.forEach((leg,k)=>leg.rotation.z=t>0?Math.sin(simTime*10+k*Math.PI)*.43:0)
  umbrella.visible=rain.visible&&t<.15
  umbrella.rotation.x=.06*Math.sin(simTime*1.7+i)
@@ -786,7 +922,7 @@ function drawFrame(dt,elapsed=dt){
  }else if(mode===1){
  const a=g.rotation.y+orbit
  const blend=roadBlend(bus)
- const chase=V(Math.sin(a)*16*zoom-.62*Math.cos(a),2.33+1.85*zoom,Math.cos(a)*16*zoom+.62*Math.sin(a)).add(p)
+ const chase=V(Math.sin(a)*16*zoom-.62*Math.cos(a),(bus.tall?4:2.33)+1.85*zoom,Math.cos(a)*16*zoom+.62*Math.sin(a)).add(p)
  chase.lerp(g.localToWorld(V(-3.5,11.5,11.5)),lookAhead)
  if(bus.k!==null){
   const k=bus.k
@@ -798,16 +934,19 @@ function drawFrame(dt,elapsed=dt){
   const bend=T.MathUtils.smoothstep(Math.abs(Math.sin(behind(12).yaw-bus.path(k).yaw)),.18,.8)
   const follow=T.MathUtils.smoothstep(k,14,32)*(1-T.MathUtils.smoothstep(k,lake.metres-34,lake.metres-12))
   const arc=behind(15*zoom,bus.lane-.6).p
-  arc.y=p.y+4.7
+  arc.y=p.y+(bus.tall?6:4.7)
   chase.lerp(arc,bend*follow*(1-T.MathUtils.smoothstep(Math.abs(orbit),0,.66)))
   chase.lerp(back,tunnel)
   const open=T.MathUtils.smoothstep(Math.min(k,lake.metres-k),0,22)*(1-tunnel)
   chase.y+=open*(2.3-8*bus.grade)
  }
- const target=g.localToWorld(V(camera.aspect<.9?.14:-2.21,1.98,-8).lerp(V(-1.5,.8,-6),lookAhead))
+ const target=g.localToWorld(V(camera.aspect<.9?.14:-2.21,bus.tall?2.82:1.98,-8).lerp(V(-1.5,.8,-6),lookAhead))
  camera.position.copy(p).add(V(Math.sin(orbit+.31)*13*zoom,10*zoom,Math.cos(orbit+.31)*13*zoom)).lerp(chase,blend)
  camera.lookAt(V(p.x,1,p.z-2).lerp(target,blend))
  }else if(mode===3){
+ if(!cabins.has(bus))cabins.set(bus,[])
+ const decks=cabins.get(bus)
+ salon=decks[Number(upper)]??=passengerCabin(bus,upper)
  salon.update(bus,simTime,orbit,tilt,aisle)
  }else{
  camera.position.copy(g.localToWorld(V(-.45,2.3,-3.6)))
@@ -855,5 +994,6 @@ function drawFrame(dt,elapsed=dt){
  reflect(simTime,!!mode||!!explorer,rain.visible,[...groundMeshes,cabin,rain,snow])
  renderer.shadowMap.needsUpdate=true
  lens(climate===2||climate===3,!mode,mode===3?salon.room:null)
+ drawBoardingView(bus)
 }
 frame()

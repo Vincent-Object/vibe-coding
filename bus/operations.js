@@ -180,7 +180,7 @@ function startFleet(){
   b.laps=0
   b.empty=true
   b.waiters=[0,1,2].map((j)=>{
-   const p=traveller(j)
+   const p=traveller(j,true)
    scene.add(p.a)
    return p
   })
@@ -209,11 +209,11 @@ function serviceYard(b,dt){
   if(b===queue[0]&&simTime>=b.ready&&!buses.some(o=>['loading','outbound'].includes(o.phase))){
    b.phase='loading'
    b.last=origin
-   b.hold=5
+   beginBoarding(b)
   }
  }else if(b.phase==='loading'||b.phase==='unload'){
   b.hold=Math.max(0,b.hold-dt)
-  if(b.phase==='loading'&&b.hold<3)b.empty=false
+  if(b.phase==='loading'&&b.paid>0)b.empty=false
   if(b.phase==='unload'&&b.hold<2)b.empty=true
   if(!b.hold&&b.door<.05)movingOn(b,b.phase==='loading'?'outbound':'parking')
  }else{
@@ -234,21 +234,23 @@ function serviceYard(b,dt){
    }
   }
  }
- b.waiters.forEach(({a,legs,umbrella},i)=>{
+ b.waiters.forEach(({a,legs,umbrella,arm},i)=>{
   const loading=b.phase==='loading',out=b.phase==='unload'
   const t=out?T.MathUtils.clamp((6.4-b.hold-i*.85)/2.4,0,1):
-   loading?T.MathUtils.clamp((4.6-b.hold-i*.6)/2.1,0,1):0
+   loading?boardingPose(b,i,arm):0
   a.visible=b.phase==='parked'||(loading&&t<1)||(out&&t>0&&t<1)
   if(!a.visible)return
   umbrella.visible=false
+  if(!loading)arm.rotation.z=-.3
   const walk=t>0&&t<1
   const stride=walk?Math.sin(t*17)*.48:0
   legs[0].rotation.z=stride;legs[1].rotation.z=-stride
   if(out){
    a.position.set(41.7-t*3,0,89.36-t*(2+i*2));a.rotation.y=-.75
   }else{
-   a.position.set(bayX(b.bay)+1.96-t*.91,.29,87.6+(1-t)*i*1.49)
-   a.rotation.y=walk?-.74:0
+   const enter=T.MathUtils.smoothstep(t,.75,1)
+   a.position.set(bayX(b.bay)+2.37-(.23+i*.08)*Math.min(1,t/.75)-enter,.29+.18*enter,87.6+(1-Math.min(t/.68,1))*i*1.49)
+   a.rotation.y=walk?-.74*(1-T.MathUtils.smoothstep(t,.35,.65)):0
   }
  })
 }
