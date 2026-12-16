@@ -87,6 +87,7 @@ aside{right:118px}
 #saving{font-size:13px;color:#ffe18a;margin-top:4px}
 #saving progress{display:block;width:100%;height:7px;accent-color:#ffc841}
 .exploring #deck{display:none}
+#note.approaching{top:auto;bottom:88px;pointer-events:none}
 </style>
 <div hidden id="storageError" style="position:fixed;top:20%;left:10%;z-index:10;background:white;color:#922;padding:10px">保存失败，请检查浏览器存储空间</div><nav><a href="index.html">车库</a><button id="route" title="查看车辆和运营路线"></button><button id="tour" title="切换线路">换车 / 选线</button></nav>
 <aside><button id="inside" title="进入或退出车厢 (C)" aria-keyshortcuts="C">车厢 C</button><button id="view" title="循环切换视角 (V)" aria-keyshortcuts="V">视角</button><button id="pause">暂停</button><button id="depot">总站</button></aside>
@@ -95,6 +96,7 @@ aside{right:118px}
  <form method="dialog"><button aria-label="关闭设置">×</button></form>
  <h2 id="settingsTitle">游戏设置</h2>
  <button class="switch" id="sound" role="switch" aria-checked="false">游戏声音</button>
+ <button class="switch" id="childMode" role="switch" aria-checked="true"><span>儿童模式<small>手动驾驶时辅助进站，停稳后重新按加速</small></span></button>
  <button class="switch" id="driverIntro" role="switch" aria-checked="true"><span>司机自我介绍<small>“我是司机邱胡杨”</small></span></button>
  <button class="switch" id="subtraction" role="switch" aria-checked="false">显示减法验算</button>
  <label for="weather">天气<select id="weather"><option>晴天</option><option>黄昏</option><option>夜晚</option><option>雨夜</option><option>小雪</option></select></label>
@@ -119,4 +121,4 @@ aside{right:118px}
 <button id="deck" hidden>上楼</button><button id="aisle" hidden aria-keyshortcuts="B" title="切换车内位置 (B)">移到中段 B</button>
 <footer><div id="meter" class="glass"><span id="speed"></span> km/h</div><button id="go"></button></footer>
 <script src="three.min.js"></script>
-<script src="wallet.js?v=fleet2"></script><script src="model.js?v=store1"></script><script src="lighting.js?v=store1"></script><script src="district.js?v=store1"></script><script src="announcer.js?v=store1"></script><script src="interior.js?v=store1"></script><script src="operations.js?v=store1"></script><script src="scenic.js?v=store1"></script><script src="trips.js?v=fleet2"></script><script src="lake.js?v=store1"></script><script src="river.js?v=fleet2"></script></html>
+<script src="wallet.js?v=fleet2"></script><script src="model.js?v=store1"></script><script src="lighting.js?v=store1"></script><script src="district.js?v=store1"></script><script src="announcer.js?v=store1"></script><script src="interior.js?v=store1"></script><script src="operations.js?v=store1"></script><script src="scenic.js?v=store1"></script><script src="trips.js?v=fleet2"></script><script src="lake.js?v=store1"></script><script src="river.js?v=beacon1"></script></html>

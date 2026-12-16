@@ -483,6 +483,15 @@ driverIntro.onclick=()=>{
  driverIntro.setAttribute('aria-checked',!introEnabled())
  try{localStorage.setItem('yunwan.driverIntro',String(introEnabled()))}catch{}
 }
+const childMode=$('childMode')
+let assisted=true
+try{assisted=localStorage.getItem('yunwan.childMode')!=='false'}catch{}
+childMode.setAttribute('aria-checked',assisted)
+childMode.onclick=()=>{
+ assisted=!assisted
+ childMode.setAttribute('aria-checked',assisted)
+ try{localStorage.setItem('yunwan.childMode',String(assisted))}catch{}
+}
 const subtraction=$('subtraction')
 function showSubtraction(enabled){
  subtraction.setAttribute('aria-checked',enabled)
@@ -573,7 +582,11 @@ const keys=new Set()
 installTrips()
 function press(k){
  if(explorer&&['w','a','s','d','e','q'].includes(k)){keys.add(k);return}
- if(mode&&'wasd'.split('').includes(k)){keys.add(k);auto=false;updateUI()}
+ if(mode&&'wasd'.split('').includes(k)){
+  const b=buses[current]
+  if(k==='w'&&!keys.has(k)&&!b.hold&&b.door<=.05&&!paused)b.waitForGas=false
+  keys.add(k);auto=false;updateUI()
+ }
 }
 const key=e=>({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase())
 onkeydown=e=>{
@@ -715,6 +728,24 @@ function boardingPose(b,i,arm){
  arm.rotation.z=-.3-raise*(1.22+(1-arm.parent.scale.x)*2)
  return .75*T.MathUtils.smoothstep(t,-1.39,-.38)+.25*T.MathUtils.smoothstep(t,.22,.58)
 }
+let rewardTimer
+function showReward(text){
+ clearTimeout(rewardTimer)
+ $('reward').textContent=text
+ $('reward').hidden=false
+ rewardTimer=setTimeout(()=>$('reward').hidden=true,3800)
+}
+function deposit(amount){
+ if(embedded){
+  parent.postMessage({fare:amount},'*')
+  purse.balance+=amount
+ }else purse=Wallet.credit(amount)
+ if(purse.wish){
+  const goal=Wallet.design(purse.wish)
+  if(purse.balance>=goal.price&&purse.balance-amount<goal.price)
+   showReward('★ 攒够啦！可以去买'+goal.name+'了')
+ }
+}
 function collectFares(b,player){
  const boarding=b.hold>0&&(b.phase==='loading'||onRing(b))
  const elapsed=boarding?b.boardingDuration-b.hold:0
@@ -724,19 +755,8 @@ function collectFares(b,player){
   b.paid++
   if(!player||explorer)continue
   try{
-   if(embedded){
-    parent.postMessage({fare:amount},'*')
-    purse.balance+=amount
-   }else purse=Wallet.credit(amount)
+   deposit(amount)
    lastTap={b,amount,cards:b.cards,index:b.paid}
-   if(purse.wish){
-    const goal=Wallet.design(purse.wish)
-    if(purse.balance>=goal.price&&purse.balance-amount<goal.price){
-     $('reward').textContent='★ 攒够啦！可以去买'+goal.name+'了'
-     $('reward').hidden=false
-     setTimeout(()=>$('reward').hidden=true,4500)
-    }
-   }
   }catch{
    $('saving').textContent='钱包保存失败，请检查存储空间'
    continue
@@ -763,6 +783,92 @@ function collectFares(b,player){
  $('inverse').textContent=amount?purse.balance+' − '+amount+' = '+(purse.balance-amount)+' 元':''
  $('equation').textContent=amount?(purse.balance-amount)+' + '+amount+' = '+purse.balance+' 元':'等待乘客刷卡'
 }
+// The last few metres are a slow approach. All traffic limits still apply afterwards.
+function approachSpeed(b,dist,dt,speed){
+ if(dist>50)return speed
+ const d=Math.max(0,dist)
+ if(keys.has('s')){
+  if(dt&&b.v>0&&d<=15)b.brakeTime=(b.brakeTime||0)+dt
+  if(speed<.35&&b.brakeTime>=.08&&d<=5)b.brakeError=Math.min(b.brakeError??Infinity,d)
+ }else if(d<=5&&!keys.has('w')){
+  speed=Math.max(speed,Math.min(1.3,b.v+1.5*dt))
+ }
+ // v² = 2as, taper to a walking pace near the centre of the bay.
+ return Math.min(speed,Math.sqrt(4*d),.32*d+.85,1.25*d)
+}
+function parkingResult(b){
+ const error=b.brakeError??Infinity
+ const amount=error<=1?3:error<=5?2:0
+ showReward(amount===3?'★★★ 完美停车  +3 元':amount===2?'★★ 主动刹车  +2 元':'★ 平稳到站')
+ if(amount)try{deposit(amount)}catch{$('storageError').hidden=false}
+}
+const bay=new T.Group()
+const bayFill=new T.MeshBasicMaterial({transparent:true,opacity:.35,depthWrite:false})
+const bayEdge=new T.MeshBasicMaterial({color:0xffffff})
+function stripe(x,z,w,h,mat){
+ const tile=new T.Mesh(new T.PlaneGeometry(w,h),mat)
+ tile.rotation.x=-Math.PI/2
+ tile.position.set(x,mat===bayFill?0:.012,z)
+ bay.add(tile)
+}
+stripe(0,0,3.2,10,bayFill)
+for(const side of [-1,1]){
+ stripe(side*1.55,0,.1,10,bayEdge)
+ stripe(0,side*4.94,3.2,.12,bayEdge)
+}
+bay.visible=false
+scene.add(bay)
+// Raised chevrons face the camera so they stay readable around bends.
+const beacon=new T.Group()
+scene.add(beacon)
+beacon.visible=false
+const arrowShape=new T.Shape()
+arrowShape.moveTo(-1,.53)
+for(const [x,y] of [[0,.06],[1,.53],[1,.02],[0,-.52],[-1,.02]])arrowShape.lineTo(x,y)
+arrowShape.closePath()
+const arrowGeo=new T.ExtrudeGeometry(arrowShape,{depth:.18,bevelThickness:.035,bevelSize:.035,bevelSegments:2})
+const arrowFace=new T.MeshBasicMaterial()
+const arrowRim=new T.MeshBasicMaterial({color:0xffffff})
+const arrowBack=new T.MeshBasicMaterial({color:0x093341})
+for(const y of [0,.89]){
+ for(const [material,width,height,z] of [[arrowBack,1.14,1.34,-.17],[arrowRim,1.075,1.18,-.08],[arrowFace,1,1,0]]){
+  const layer=new T.Mesh(arrowGeo,material)
+  layer.scale.set(width,height,1)
+  layer.position.set(0,y,z)
+  beacon.add(layer)
+ }
+}
+const aura=new T.Sprite(new T.SpriteMaterial({map:haloMat.map,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+aura.position.set(0,.45,.29)
+beacon.add(aura)
+const gentleMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function drawBeacon(){
+ beacon.visible=bay.visible&&(mode===1||mode===2)&&!explorer
+ $('note').classList.toggle('approaching',beacon.visible&&!buses[current].hold&&!buses[current].waitForGas)
+ if(!beacon.visible)return
+ const wave=gentleMotion.matches ? .5 : .5+.5*Math.sin(simTime*4)
+ beacon.position.copy(bay.position)
+ beacon.position.addScaledVector(baySide.set(1,0,0).applyQuaternion(bay.quaternion),1.64)
+ beacon.position.y+=4.5+wave*.42
+ beacon.quaternion.copy(camera.quaternion)
+ const scale=T.MathUtils.clamp(camera.position.distanceTo(beacon.position)/25,.82,2.1)
+ beacon.scale.setScalar(scale)
+ arrowFace.color.copy(bayFill.color).multiplyScalar(.86+.45*wave)
+ aura.material.color.copy(bayFill.color)
+ aura.material.opacity=.24+wave*.42
+ aura.scale.setScalar(4.3+wave*.85)
+}
+const baySide=new T.Vector3()
+function showBay(b,target,dist,enabled){
+ const parked=b.hold>0||b.waitForGas
+ const stop=parked?b.last:target
+ bay.visible=!!(enabled&&onRing(b)&&stop&&!stop.terminal&&(parked||dist<=50))
+ if(!bay.visible)return
+ const {p,yaw,pitch=0}=stop.lake?b.path(stop.d,2.15):pose(stop.d,2.15)
+ bay.position.copy(p);bay.position.y+=.085
+ bay.rotation.set(pitch,yaw,0,'YXZ')
+ bayFill.color.setHex(parked?0x319fff:dist<=15?0x13ef88:0xffc431)
+}
 function step(b,dt){
  const player=b===buses[current],manual=player&&!auto
  if(b.phase==='parked'&&b.pending)setTrip(b,b.pending)
@@ -770,16 +876,28 @@ function step(b,dt){
  const grade=Math.sin(b.grade||0)
  const steer=Number(keys.has('d'))-Number(keys.has('a'))
  const before=b.v
+ const help=manual&&assisted&&onRing(b)
+ if(!help){
+  b.waitForGas=false;b.brakeTime=0;b.brakeError=null
+ }else if(b.hold>0)b.waitForGas=true
  if(!onRing(b)){
   if(dt)serviceYard(b,dt)
  }else{
  if(b.hold>0)b.hold=Math.max(0,b.hold-(b===viewHold?0:dt))
- else if(dt&&!target.terminal&&Math.abs(dist)<2.5&&b.v<.35&&b.lane>=1.3){
+ else if(dt&&!target.terminal&&(help?dist<=.23:Math.abs(dist)<2.5)&&b.v<.35&&b.lane>=1.3){
+ if(help){
+  b.waitForGas=true
+  parkingResult(b)
+  b.brakeTime=0;b.brakeError=null
+ }
  beginBoarding(b,target.lookout?14:13);b.last=target;if(target.lake)b.k=target.d+.01;else b.d=target.d+.01;b.v=0
 
  }
- if(b.hold>0||b.door>.05)b.v=0
- else if(manual)b.v=T.MathUtils.clamp(b.v+dt*((keys.has('s')?-7:keys.has('w')?3:-.45)-9.81*grade),0,14)
+ if(b.hold>0||b.door>.05||b.waitForGas)b.v=0
+ else if(manual){
+  const speed=T.MathUtils.clamp(b.v+dt*((keys.has('s')?-7:keys.has('w')?3:-.45)-9.81*grade),0,14)
+  b.v=help&&!target.terminal?approachSpeed(b,dist,dt,speed):speed
+ }
  else{
  const shortcut=b.trip==='lake'&&b.k>lake.shore.start&&b.k<lake.shore.end
  const speedLimit=shortcut?lake.shore.speeds[Math.floor(b.miles(b.k)-lake.shore.start)]:
@@ -823,6 +941,7 @@ function step(b,dt){
  for(let lamp of b.lamps)lamp.material.color.setHex(b.v<before||b.hold?0xff733a:0xff4827)
  b.g.visible=!player||mode<2
  if(player){
+ showBay(b,target,dist,help)
  const crossing=pedestrianAhead(b)
  const status=yardLabel(b)
  $('tour').textContent=itineraries[b.trip].short+'线 ▾'
@@ -834,7 +953,11 @@ function step(b,dt){
  $('note').hidden=!announcement&&!paused&&!crossing&&!status&&(!mode||auto)
  const drivingHint=b.hold ? b.last.name+' · '+(b.hold>.6?'乘客上下车':'关门出发') : 'W 加速 · S 刹车 · A / D 调整车位'
  const hint=crossing?(crossing.stage==='walking'?'礼让行人 · 等待行人通过':'斑马线前 · 自动减速'):status?'云湾公交总站 · '+(b.laps?'已完成 '+b.laps+' 趟':'自动调度中'):drivingHint
- $('note').textContent=paused?'已暂停':announcement||hint
+ const assistHint=!help?'':b.waitForGas?
+  (b.hold||b.door>.05?'':keys.has('w')?'松开加速，再按一次出发':'按加速出发 · W'):
+  target.terminal||dist>50?'':dist<=5&&keys.has('s')&&b.v<.35?'松开刹车，自动靠站':
+  dist<=15?'绿色停车区 · 轻踩刹车试试':'即将进站 · 辅助减速'
+ $('note').textContent=paused?'已暂停':crossing?hint:assistHint||announcement||hint
  wheel.rotation.z=-steer*.45
  if(osc)osc.frequency.value=paused?0:45+b.v*10
  }
@@ -1005,9 +1128,10 @@ function drawFrame(dt,elapsed=dt){
  pin.style.top=(1-q.y)*50+'%'
  pin.textContent=bus.route
  }
+ drawBeacon()
  dome.position.copy(camera.position)
  updateScenery()
- reflect(simTime,!!mode||!!explorer,rain.visible,[...groundMeshes,cabin,rain,snow])
+ reflect(simTime,!!mode||!!explorer,rain.visible,[...groundMeshes,cabin,rain,snow,beacon])
  renderer.shadowMap.needsUpdate=true
  lens(climate===2||climate===3,!mode,mode===3?salon.room:null)
  drawBoardingView(bus)
