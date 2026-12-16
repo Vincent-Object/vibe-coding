@@ -78,12 +78,6 @@ function buildShore(at,mesh,paint){
  return {start,end,point,near,miles,progress,samples,stop,size,speeds}
 }
 const ivory=0xf5e6cc
-const itineraries={
- city:{name:'滨河环线',short:'滨河',desc:'市区六站 · 经花园站'},
- lake:{name:'环湖专线',short:'环湖',desc:'白帆码头 · 松林湾 · 碧波栈桥 · 青山湖'},
- peak:{name:'山区旅游线',short:'山区',desc:'山间快线 · 云顶观景台 · 云顶村 · 松风岭'},
- all:{name:'全景观光线',short:'全景',desc:'环游山湖 · 经过村庄、观景台和湖岸各站'}
-}
 function setTrip(b,id){
  b.trip=id;b.scenic=id!=='city'
  b.path=id==='lake'?lake.shore.point:lake.at
@@ -102,14 +96,14 @@ function serves(bus,s){
  return true
 }
 function initTrips(){
- const defaults=['all','city','lake','peak']
  buses.forEach((b,i)=>{
   b.k=null
   b.g.rotation.order='YXZ'
-  b.tripKey='yunwan.trip.'+String(fleet[i].id??b.route)
-  let saved
-  try{saved=localStorage.getItem(b.tripKey)}catch{}
-  setTrip(b,Object.hasOwn(itineraries,saved)?saved:defaults[(i-current+buses.length)%buses.length%4])
+  const config=fleet[i]
+  const trip=tripFor(config,i)
+  setTrip(b,trip)
+  // A file:// garage and its embedded map can have separate legacy storage.
+  if(i<ownedCount&&config.trip!==trip)configureBus(i,trip)
  })
 }
 function routeSeparation(b,o){
@@ -233,8 +227,8 @@ const scenicPlaces=[
  ['公交总站',22,0,90],['云湾立交',30,5,-119],['白帆码头',-78,0,-190],
  ['湖心灯塔',51,3,-270],['云顶风车',125,31,-360],['观景台',92,26,-324]
 ]
-function openRoutes(){
- selecting=current
+function openRoutes(index=current){
+ selecting=index
  announcer.cancel()
  $('dispatch').showModal()
  renderRoutes()
@@ -246,12 +240,12 @@ function renderRoutes(){
   el.textContent=label;el.setAttribute('aria-pressed',active);el.onclick=fn
   return el
  }
- $('fleetList').replaceChildren(...buses.map((o,i)=>button(o.route+' · '+itineraries[o.pending||o.trip].short,i===selecting,()=>{selecting=i;renderRoutes()})))
+ $('fleetList').replaceChildren(...buses.slice(0,ownedCount).map((o,i)=>button((i===current?'驾驶中 · ':'')+o.route+' · '+itineraries[o.pending||o.trip].short,i===selecting,()=>{selecting=i;renderRoutes()})))
  $('plans').replaceChildren(...Object.entries(itineraries).map(([id,plan])=>{
   const el=button(plan.name,(b.pending||b.trip)===id,()=>{
    if(lineLocked(b))b.pending=id===b.trip?null:id
    else setTrip(b,id)
-   try{localStorage.setItem(b.tripKey,id)}catch{}
+   configureBus(selecting,id)
    renderRoutes()
   })
   const desc=document.createElement('small')
@@ -259,13 +253,16 @@ function renderRoutes(){
   return el
  }))
  $('timing').textContent=b.pending?'已排班 · 回总站后改走'+itineraries[b.pending].name:lineLocked(b)?'本趟已发车，换线将在下一趟生效':'选择后立即生效，自动记住每辆车的线路'
- $('pick').textContent='跟随 '+b.route+' 路'
+ $('pick').textContent=(selecting===current?'继续驾驶 ':'切换驾驶 ')+b.route+' 路'
 }
 function installTrips(){
- $('tour').onclick=openRoutes
+ $('tour').onclick=()=>openRoutes()
  $('closePlan').onclick=()=>$('dispatch').close()
  $('pick').onclick=()=>{
-  current=selecting;auto=true;keys.clear()
+  if(selecting!==current){
+   current=selecting;auto=true;upper=false;configureBus(current)
+  }
+  keys.clear()
   $('dispatch').close();changeView(1)
  }
  $('dispatch').onclose=()=>{keys.clear();updateUI()}

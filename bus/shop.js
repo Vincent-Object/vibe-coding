@@ -41,15 +41,23 @@ $('tabs').onclick=e=>{if(e.target.dataset.page)go(e.target.dataset.page)}
 function home(){
  const b=car()
  $('tools').innerHTML='<button id="map">城市沙盘 ↗</button>'
- $('view').innerHTML='<div class="showroom">'+stage('hero',true)+'<div class="details"><span class="eyebrow">我的公交 · 拖动车身转一转</span><h2>'+name(b)+'</h2><label>线路号 <input id="routeNo" maxlength="6" value="'+safe(b.route)+'"></label><div class="actions"><button id="drive" class="go big">出发 ▶</button><button id="style">去改装</button></div></div></div>'+
+ $('view').innerHTML='<div class="showroom">'+stage('hero',true)+'<div class="details"><span class="eyebrow">我的公交 · 拖动车身转一转</span><h2>'+name(b)+'</h2><label>线路号 <input id="routeNo" maxlength="6" value="'+safe(b.route)+'"></label><label>运营路线 <select id="trip"></select></label><div class="actions"><button id="drive" class="go big">出发 ▶</button><button id="style">去改装</button></div></div></div>'+
  '<h3 class="section">我的车库 · '+state.buses.length+' 辆</h3><div class="grid collection">'+state.buses.map((v,i)=>'<button class="'+(v===b?'selected':'')+'" data-index="'+i+'">'+stage('car'+i)+name(v)+' · '+safe(v.route)+'</button>').join('')+'<button class="add" id="more"><strong>＋</strong>去商城</button></div>'
  show(b)
  state.buses.forEach((v,i)=>show(v,'car'+i))
  document.querySelectorAll('[data-index]').forEach(btn=>btn.onclick=()=>go('home',state.buses[btn.dataset.index].id))
+ const trip=$('trip')
+ for(const [id,plan] of Object.entries(itineraries))trip.add(new Option(plan.name,id))
+ trip.value=tripFor(b,state.buses.indexOf(b))
+ trip.onchange=()=>{
+  const bus=car()
+  if(!save({...state,buses:state.buses.map(v=>v===bus?{...v,trip:trip.value}:v)}))
+   trip.value=tripFor(bus,state.buses.indexOf(bus))
+ }
  $('routeNo').onchange=e=>{
   const route=e.target.value.trim()
-  if(!route){e.target.value=b.route;return toast('请填写线路号')}
-  if(save({...state,buses:state.buses.map(v=>v===b?{...v,route}:v)})){
+  if(!route){e.target.value=car().route;return toast('请填写线路号')}
+  if(save({...state,buses:state.buses.map(v=>v===car()?{...v,route}:v)})){
    show(car());show(car(),'car'+state.buses.indexOf(car()))
    const btn=document.querySelector('.collection .selected')
    btn.lastChild.textContent=name(car())+' · '+route
@@ -75,7 +83,12 @@ function drive(driving){
 }
 window.addEventListener('message',e=>{
  if(!frame||e.source!==frame.contentWindow)return
- if(e.data==='garage'){frame.remove();frame=null;go('home');return}
+ if(e.data==='garage'){frame.remove();frame=null;state=Wallet.read();go('home',state.selected??selected);return}
+ if(e.data?.type==='configure'){
+  try{state=Wallet.configure(e.data.id,e.data.trip)}
+  catch{frame.contentWindow.postMessage('save-error','*')}
+  return
+ }
  const amount=e.data?.fare
  if(Number.isInteger(amount)&&amount>=1&&amount<=10){
   try{Wallet.credit(amount);state=Wallet.read()}catch{frame.contentWindow.postMessage('save-error','*')}

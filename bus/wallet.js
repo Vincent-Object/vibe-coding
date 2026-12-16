@@ -1,5 +1,19 @@
 'use strict'
 // One snapshot per purchase keeps the vehicle, unlocks and balance together.
+const itineraries={
+ city:{name:'滨河环线',short:'滨河',desc:'市区六站 · 经花园站'},
+ lake:{name:'环湖专线',short:'环湖',desc:'白帆码头 · 松林湾 · 碧波栈桥 · 青山湖'},
+ peak:{name:'山区旅游线',short:'山区',desc:'山间快线 · 云顶观景台 · 云顶村 · 松风岭'},
+ all:{name:'全景观光线',short:'全景',desc:'环游山湖 · 经过村庄、观景台和湖岸各站'}
+}
+function tripFor(bus,index){
+ if(Object.hasOwn(itineraries,bus.trip))return bus.trip
+ try{
+  const old=localStorage.getItem('yunwan.trip.'+bus.id)
+  if(Object.hasOwn(itineraries,old))return old
+ }catch{}
+ return bus.defaultTrip??['all','city','lake','peak'][index%4]
+}
 const Wallet=(()=>{
  const key='yunwan.collection.1'
  let blocked=false
@@ -49,11 +63,20 @@ const Wallet=(()=>{
   localStorage.setItem(key,JSON.stringify(state))
   return {balance:state.balance,wish:state.wish}
  }
- function active(state,id){
-  const fleet=state.buses.filter(v=>v.route)
+ function configure(id,trip){
+  const state=read(),bus=state.buses.find(b=>b.id===id)
+  if(!bus)throw new Error('Unknown vehicle')
+  if(trip===undefined)state.selected=id
+  else if(Object.hasOwn(itineraries,trip))bus.trip=trip
+  else throw new Error('Unknown trip')
+  write(state)
+  return state
+ }
+ function active(state,id=state.selected){
+  const fleet=state.buses.map((v,i)=>({...v,defaultTrip:tripFor(v,i)})).filter(v=>v.route)
   const chosen=fleet.find(v=>String(v.id)===String(id))
   if(chosen&&fleet.indexOf(chosen)>=8)return [chosen,...fleet.slice(0,7)]
   return fleet.slice(0,8)
  }
- return {catalog,design,read,write,credit,active}
+ return {catalog,design,read,write,credit,configure,active}
 })()

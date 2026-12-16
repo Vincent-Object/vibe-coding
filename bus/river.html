@@ -88,7 +88,7 @@ aside{right:118px}
 #saving progress{display:block;width:100%;height:7px;accent-color:#ffc841}
 .exploring #deck{display:none}
 </style>
-<nav><a href="index.html">车库</a><button id="route"></button><button id="tour" title="切换线路">选线路 ▾</button></nav>
+<div hidden id="storageError" style="position:fixed;top:20%;left:10%;z-index:10;background:white;color:#922;padding:10px">保存失败，请检查浏览器存储空间</div><nav><a href="index.html">车库</a><button id="route" title="查看车辆和运营路线"></button><button id="tour" title="切换线路">换车 / 选线</button></nav>
 <aside><button id="inside" title="进入或退出车厢 (C)" aria-keyshortcuts="C">车厢 C</button><button id="view" title="循环切换视角 (V)" aria-keyshortcuts="V">视角</button><button id="pause">暂停</button><button id="depot">总站</button></aside>
 <button id="settingsButton" aria-haspopup="dialog" aria-controls="settings"><span aria-hidden="true">⚙</span> 设置</button>
 <dialog id="settings" aria-labelledby="settingsTitle">
@@ -101,7 +101,7 @@ aside{right:118px}
  <button id="rate">沙盘速度 1×</button>
 </dialog>
 <dialog id="dispatch" aria-labelledby="titlePlan">
-<button id="closePlan" aria-label="关闭">×</button><h2 id="titlePlan">车队排班</h2>
+<button id="closePlan" aria-label="关闭">×</button><h2 id="titlePlan">车队排班</h2><p>选线自动保存。换车请点下方「切换驾驶」，关闭窗口继续开原车。</p>
 <div id="fleetList"></div><div id="plans"></div><p id="timing"></p>
 <div id="travelActions"><button id="pick"></button><button id="explore">自由探索</button></div>
 </dialog>
@@ -119,4 +119,4 @@ aside{right:118px}
 <button id="deck" hidden>上楼</button><button id="aisle" hidden aria-keyshortcuts="B" title="切换车内位置 (B)">移到中段 B</button>
 <footer><div id="meter" class="glass"><span id="speed"></span> km/h</div><button id="go"></button></footer>
 <script src="three.min.js"></script>
-<script src="wallet.js"></script><script src="model.js?v=store1"></script><script src="lighting.js?v=store1"></script><script src="district.js?v=store1"></script><script src="announcer.js?v=store1"></script><script src="interior.js?v=store1"></script><script src="operations.js?v=store1"></script><script src="scenic.js?v=store1"></script><script src="trips.js?v=store1"></script><script src="lake.js?v=store1"></script><script src="river.js?v=store1"></script></html>
+<script src="wallet.js?v=fleet2"></script><script src="model.js?v=store1"></script><script src="lighting.js?v=store1"></script><script src="district.js?v=store1"></script><script src="announcer.js?v=store1"></script><script src="interior.js?v=store1"></script><script src="operations.js?v=store1"></script><script src="scenic.js?v=store1"></script><script src="trips.js?v=fleet2"></script><script src="lake.js?v=store1"></script><script src="river.js?v=fleet2"></script></html>

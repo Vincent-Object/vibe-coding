@@ -289,14 +289,29 @@ let lastTap=null
 if(embedded){
  document.querySelector('nav a').onclick=e=>{e.preventDefault();parent.postMessage('garage','*')}
  window.addEventListener('message',e=>{
-  if(e.source===parent&&e.data==='save-error')$('saving').textContent='钱包保存失败，请检查存储空间'
+  if(e.source===parent&&e.data==='save-error')$('storageError').hidden=false
  })
 }else{
  const refreshWallet=()=>{purse=Wallet.read();lastTap=null;$('income').dataset.state=''}
  window.addEventListener('pageshow',refreshWallet)
  window.addEventListener('storage',e=>{if(e.key==='yunwan.collection.1')refreshWallet()})
 }
-let fleet=transfer?JSON.parse(transfer):Wallet.active(purse,query.get('id'))
+const requested=query.get('id')??purse.selected
+let fleet=embedded&&transfer?JSON.parse(transfer):Wallet.active(purse,requested)
+const ownedCount=fleet.length
+function configureBus(i,trip){
+ if(i>=ownedCount)return
+ const id=fleet[i].id
+ if(embedded)parent.postMessage({type:'configure',id,trip},'*')
+ else try{
+  Wallet.configure(id,trip)
+  if(trip===undefined){
+   const url=new URL(location.href)
+   url.searchParams.set('id',id)
+   history.replaceState(null,'',url)
+  }
+ }catch{$('storageError').hidden=false}
+}
 if(!fleet.length)fleet=[{route:'101',color:'#ef5048'}]
 fleet=fleet.slice(0,8).map(b=>({...b,route:String(b.route).slice(0,6),color:/^#[a-f0-9]{6}$/i.test(b.color)?b.color:'#ef5048'}))
 // Reserve vehicles are local to the simulation; the garage remains unchanged.
@@ -304,7 +319,7 @@ for(const [route,color] of [['102','#229984'],['103','#ef9d2a'],['105','#4588cc'
  if(fleet.length>=3)break
  if(!fleet.some(b=>b.route===route))fleet.push({id:'reserve'+route,route,color})
 }
-let current=Math.max(0,fleet.findIndex(b=>String(b.id)===query.get('id')))
+let current=Math.max(0,fleet.findIndex(b=>String(b.id)===String(requested)))
 const buses=fleet.map((config,i)=>{
  const model=buildBus(config)
  // Contactless reader on the entry handrail.
@@ -360,7 +375,7 @@ const traffic=Array.from({length:10},(_,i)=>{
 startFleet()
 initTrips()
 const country=countryTraffic()
-function lineLocked(b){return b.k!==null||onRing(b)&&b.d>=lake.fork&&b.d<entry}
+function lineLocked(b){return !['parked','loading'].includes(b.phase)}
 const cabin=new T.Group();camera.add(cabin);scene.add(camera)
 part(cabin,0,-.48,-.86,2,.47,.22,navy)
 const wheel=part(cabin,0,-.225,-.7,1,1,1,0x101f35,new T.TorusGeometry(.154,.021,8,32))
@@ -550,7 +565,7 @@ $('go').onclick=()=>{
  else auto=!auto
  updateUI()
 }
-$('route').onclick=()=>{current=(current+1)%buses.length;auto=true;updateUI()}
+$('route').onclick=()=>openRoutes()
 $('rate').onclick=()=>{rate=3-rate;$('rate').textContent='沙盘速度 '+rate+'×'}
 $('pause').onclick=()=>{paused=!paused;if(paused)announcer.cancel();$('pause').textContent=paused?'继续':'暂停'}
 updateUI()
@@ -613,11 +628,12 @@ canvas.onlostpointercapture=e=>fingers.delete(e.pointerId)
 canvas.onwheel=e=>changeZoom(Math.exp(e.deltaY*.001))
 canvas.onclick=e=>{
  if(explorer||mode||gesture)return
- let best=50
+ let best=50,hit=-1
  buses.forEach((b,i)=>{
  const p=b.g.position.clone().project(camera),dist=Math.hypot((p.x+1)*innerWidth/2-e.clientX,(1-p.y)*innerHeight/2-e.clientY)
- if(dist<best){best=dist;current=i;updateUI()}
+ if(i<ownedCount&&dist<best){best=dist;hit=i}
  })
+ if(hit>=0)openRoutes(hit)
 }
 const serviceRoute=new T.CatmullRomCurve3(Array.from({length:145},(_,i)=>pose(exit+i*(length+entry-exit)/144,0).p))
 const line=new T.Mesh(new T.TubeGeometry(serviceRoute,320,1.13,8,false),new T.MeshBasicMaterial({color:0x00f6ef}))
@@ -811,7 +827,7 @@ function step(b,dt){
  const status=yardLabel(b)
  $('tour').textContent=itineraries[b.trip].short+'线 ▾'
  $('lookout').hidden=!(b.paid===3&&b.hold>1.2&&b.last?.lookout&&!explorer)
- $('route').lastChild.textContent=status||(!mode?itineraries[b.trip].name+' ▾':b.hold?b.last.name+' · '+(b.hold>.6?'上下客':'关门'):'下一站 · '+target.name+' '+Math.max(0,Math.round(dist))+' m')
+ $('route').lastChild.textContent=itineraries[b.trip].name+(!mode?'':' · ')+(status||(!mode?'':b.hold?b.last.name+' · '+(b.hold>.6?'上下客':'关门'):'下一站 · '+target.name+' '+Math.max(0,Math.round(dist))+' m'))
  $('speed').textContent=Math.round(b.v*3.6)
  $('go').textContent=!mode?'驾驶此车':b.phase==='parked'?(b.ready<0?'已排队':'现在发车'):auto?'接管驾驶':'自动驾驶'
  const announcement=paused||explorer||$('dispatch').open?'':announcer.update(b,target,dist,rate)
