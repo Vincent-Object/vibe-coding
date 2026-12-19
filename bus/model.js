@@ -13,6 +13,7 @@ function sign(g,text,x,y,z,w,h,bg='#112745',ink='#ffe18a'){
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}))
  m.position.set(x,y,z);g.add(m);return m
 }
+const openSeats=[-1.65,-.32,1.01,2.34,3.54].flatMap(z=>[.8,-.8].map(x=>({x,z})))
 function buildBus(bus){
  const {route,color,model}=bus
  const tall=model==='double'||model==='open'
@@ -76,8 +77,14 @@ function buildBus(bus){
   }else{
    for(const side of [-1,1]){
     for(let j=-3;j<=3;j++){
-     part(g,side*.77,3.75,j,1,.58,.24,paint.seat||0x226180)
+
      part(g,side*1.27,3.8,j,.05,.55,.05,cream)
+    }
+    for(const {x,z} of openSeats){
+     if(Math.sign(x)!==side)continue
+     part(g,x,3.72,z,.74,.18,.69,paint.seat||0x226180)
+     part(g,x,4,z+.29,.74,.61,.14,paint.seat||0x226180)
+     part(g,x,4.29,z+.29,.62,.08,.15,paint.rail||cream)
     }
     part(g,side*1.27,4,0,.07,.07,8.18,paint.rail||cream)
     part(g,0,3.77,side*4,2.58,.52,.08,0x477791)

@@ -327,6 +327,10 @@ const buses=fleet.map((config,i)=>{
  part(model.g,1.43,1.46,-3.14,.16,.46,.37,navy)
  part(model.g,1.52,1.46,-3.14,.024,.32,.27,0x43f5ca,cube,true)
  joinParts(model.g,[...model.doors,...model.wheels,...model.lamps])
+ if(model.model==='open'){
+  model.deckCount=0
+  model.animateDeck=openDeck(model)
+ }
  scene.add(model.g)
  return {...model,paid:0,d:i*length/fleet.length,v:0,lane:1.95,hold:0,door:0,last:null}
 })
@@ -549,7 +553,7 @@ function changeView(m){
  }
  mode=m;zoom=1;orbit=0;rate=1;$('rate').textContent='沙盘速度 1×';if(!m)auto=true;updateUI()}
 $('deck').onclick=()=>{
- upper=!upper;aisle=0;tilt=-.07;orbit=upper?Math.PI:0;zoom=1;updateUI()
+ upper=!upper;aisle=0;tilt=-.07;orbit=upper&&buses[current].model!=='open'?Math.PI:0;zoom=1;updateUI()
 }
 $('aisle').onclick=()=>{
  if(mode!==3)return
@@ -753,6 +757,7 @@ function collectFares(b,player){
  while(boarding&&b.paid<count&&elapsed>=tapTime(b.paid)){
   const amount=1+Math.floor(Math.random()*10)
   b.paid++
+  if(b.animateDeck)b.deckCount=Math.min(8,b.deckCount+1)
   if(!player||explorer)continue
   try{
    deposit(amount)
@@ -933,6 +938,10 @@ function step(b,dt){
  }
  }
  collectFares(b,player)
+ if(b.animateDeck){
+  if(b.empty&&b.phase!=='loading')b.deckCount=0
+  b.animateDeck(b,simTime)
+ }
  b.g.scale.setScalar(mode?1:1+.25*roadBlend(b))
  b.g.rotation.x=T.MathUtils.damp(b.g.rotation.x,(b.grade||0)+(b.v<before?-.018:0),10,dt)
  b.door=T.MathUtils.damp(b.door,b.hold>.6?1:0,8,dt)
@@ -1061,7 +1070,7 @@ function drawFrame(dt,elapsed=dt){
  }else if(mode===1){
  const a=g.rotation.y+orbit
  const blend=roadBlend(bus)
- const chase=V(Math.sin(a)*16*zoom-.62*Math.cos(a),(bus.tall?4:2.33)+1.85*zoom,Math.cos(a)*16*zoom+.62*Math.sin(a)).add(p)
+ const chase=V(Math.sin(a)*16*zoom-.62*Math.cos(a),(bus.model==='open'?6.5:bus.tall?4:2.33)+1.85*zoom,Math.cos(a)*16*zoom+.62*Math.sin(a)).add(p)
  chase.lerp(g.localToWorld(V(-3.5,11.5,11.5)),lookAhead)
  if(bus.k!==null){
   const k=bus.k

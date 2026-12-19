@@ -1,0 +1,11 @@
+/* TV layout: driving controls are mapped to the physical remote. */
+body #pad,body.exploring #pad,aside,#tour{display:none!important}
+body.tvManual nav,body.tvManual #settingsButton,body.tvManual #go{display:none!important}
+#settings #aisle,#settings #deck,#settings #lookout{position:static;transform:none}
+#settings [hidden]{display:none!important}
+#tvActions h3{margin:16px 0 2px}
+#tvActions a{color:white;text-decoration:none}
+#tvMenu{min-width:250px;color:white;background:#12364e;border:1px solid #bcf5ff70;border-radius:16px}
+#tvMenu h2{font-size:20px}
+#tvMenu button{display:block;width:100%;margin:8px 0}
+#tvMenu::backdrop{background:#05183270}

@@ -1,0 +1,5 @@
+.sdk/
+.work/
+.keys/
+dist/
+/*.mp4

@@ -97,8 +97,9 @@ function passengerCabin(config,upper){
   box(x,1.893,z+.32,.42,.043,.043,amber)
   seats.push({x,z})
  }
- for(const z of [-1.31,-.02,1.26,2.48])for(const s of [1,-1])seat(.85*s,z,z< -1)
- for(const x of [-.84,0,.84])seat(x,3.67)
+ if(outdoor)openSeats.forEach(({x,z})=>seat(x,z))
+ else for(const z of [-1.31,-.02,1.26,2.48])for(const s of [1,-1])seat(.85*s,z,z< -1)
+ if(!outdoor)for(const x of [-.84,0,.84])seat(x,3.67)
  const display=document.createElement('canvas')
  display.width=768;display.height=128
  const boardTexture=new T.CanvasTexture(display)
@@ -136,6 +137,42 @@ function passengerCabin(config,upper){
  shell.add(keyLight,keyLight.target)
  room.add(new T.HemisphereLight(0xfffaf0,0xbcdfff,.81))
 
+ const animateRiders=seatedRiders(shell,seats,amber,outdoor)
+ function update(bus,time,yaw,pitch,aisle){
+  shell.position.copy(bus.g.position)
+  shell.quaternion.copy(bus.g.quaternion)
+  shell.scale.set(1,upper?.68:1,short?.74:1)
+  shell.position.add(V(0,upper?2.58:0,short?-.8814:0).applyQuaternion(shell.quaternion))
+  shell.updateMatrixWorld(true)
+  const sway=Math.sin(time*2.4)*bus.v*.003
+  for(const [i,h] of straps.entries())h.rotation.z=sway+.015*Math.sin(i+time*2)
+  animateRiders(bus,time)
+  doors.forEach((d,i)=>d.position.set(1.295,0,-3.414+(i?1:-1)*(.319+bus.door*.62)))
+  const stop=bus.hold?bus.last:next(bus).target
+  updateBoard(bus.route+'  ·  '+(!onRing(bus)?'云湾公交总站':(bus.hold?'到站 ':'下一站 ')+stop.name))
+  const portrait=camera.aspect<.9
+  const z=[portrait?-3.29:-3.1,portrait?-.86:-.33,2.01][aisle]
+  const eye=aisle===0?1.999:2.15
+  const pos=V(0,eye,z)
+  camera.position.copy(shell.localToWorld(pos))
+  camera.lookAt(shell.localToWorld(V(Math.sin(yaw),eye+Math.tan(pitch),z+Math.cos(yaw))))
+ }
+ return {room,update}
+}
+
+function openDeck(model){
+ const deck=new T.Group()
+ deck.position.y=3
+ deck.scale.y=.84
+ model.g.add(deck)
+ return seatedRiders(deck,openSeats,model.mods.rail||0xffb12c,true,true)
+}
+
+function seatedRiders(shell,seats,amber,open,exterior=false){
+ const sphere=new T.SphereGeometry(1,exterior?9:16,exterior?7:12)
+ const ring=new T.TorusGeometry(1,.115,8,24)
+ const trim=0x23455c,ivory=0xf3eee0
+ const oval=(parent,x,y,z,w,h,d,c)=>part(parent,x,y,z,w,h,d,c,sphere)
  // Seated riders have articulated heads, bent legs and distinct accessories.
  const riders=[]
  const outfits=[0x287b9c,0xeab036,0xbc4961,0x48a590,0x845ba0,0xc35d31,0x3682bc,0xd19744]
@@ -204,20 +241,15 @@ function passengerCabin(config,upper){
     part(body,.112*s,.363,-.356,.198,.21,.034,ivory).rotation.y=.29*s
    }
   }
-  joinParts(head,eyes);joinParts(body)
-  riders.push({body,head,side,index,eyes})
+  joinParts(head,exterior?[]:eyes);joinParts(body)
+  riders.push({body,head,side,index,eyes:exterior?[]:eyes})
  }
- ;[0,1,3,4,6,7,8,10].forEach((seat,i)=>rider(i,seat))
- function update(bus,time,yaw,pitch,aisle){
-  shell.position.copy(bus.g.position)
-  shell.quaternion.copy(bus.g.quaternion)
-  shell.scale.set(1,upper?.68:1,short?.74:1)
-  shell.position.add(V(0,upper?2.58:0,short?-.8814:0).applyQuaternion(shell.quaternion))
-  shell.updateMatrixWorld(true)
+ ;(open?[4,7,1,2,9,6,5,0]:[0,1,3,4,6,7,8,10]).forEach((seat,i)=>rider(i,seat))
+ return (bus,time)=>{
   const sway=Math.sin(time*2.4)*bus.v*.003
-  for(const [i,h] of straps.entries())h.rotation.z=sway+.015*Math.sin(i+time*2)
   for(const {body,head,side,index,eyes} of riders){
-   body.visible=!bus.empty
+   body.visible=!bus.empty&&(!open||index<bus.deckCount)
+   if(!body.visible)continue
    const blink=(time+index*1.61)%(3.7+index*.19)<.115
    eyes.forEach((eye,i)=>{
     eye.visible=!(blink&&i%2)
@@ -227,15 +259,5 @@ function passengerCabin(config,upper){
    head.rotation.y=side*(bus.hold?.49:.16)+Math.sin(time*.7+index*2)*.17
    head.rotation.x=(index===2||index===5?-.24:0)+.036*Math.sin(time*1.6+index)
   }
-  doors.forEach((d,i)=>d.position.set(1.295,0,-3.414+(i?1:-1)*(.319+bus.door*.62)))
-  const stop=bus.hold?bus.last:next(bus).target
-  updateBoard(bus.route+'  ·  '+(!onRing(bus)?'云湾公交总站':(bus.hold?'到站 ':'下一站 ')+stop.name))
-  const portrait=camera.aspect<.9
-  const z=[portrait?-3.29:-3.1,portrait?-.86:-.33,2.01][aisle]
-  const eye=aisle===0?1.999:2.15
-  const pos=V(0,eye,z)
-  camera.position.copy(shell.localToWorld(pos))
-  camera.lookAt(shell.localToWorld(V(Math.sin(yaw),eye+Math.tan(pitch),z+Math.cos(yaw))))
  }
- return {room,update}
 }
