@@ -1,4 +1,22 @@
 {
+ "机场站": {"name":"airport.wav","text":"机场站。"},
+ "高铁站": {"name":"rail.wav","text":"高铁站。"},
+ "科技馆站": {"name":"science.wav","text":"科技馆站。"},
+ "书院站": {"name":"academy.wav","text":"书院站。"},
+ "体育场站": {"name":"stadium.wav","text":"体育场站。"},
+ "新城站": {"name":"newtown.wav","text":"新城站。"},
+ "东城公交总站": {
+  "name": "east-name.wav",
+  "text": "东城公交总站。"
+ },
+ "终点站东城公交总站到了": {
+  "name": "east-end.wav",
+  "text": "终点站，东城公交总站到了。"
+ },
+ "本站是东城公交总站": {
+  "name": "east-start.wav",
+  "text": "本站是东城公交总站。"
+ },
  "我是司机邱胡杨": {
   "name": "voice000.wav",
   "text": "我是司机邱胡杨。"
@@ -422,5 +440,15 @@
  "我们即将返回市区前方可以看到云湾的钟楼": {
   "name": "voice105.wav",
   "text": "我们即将返回市区，前方可以看到云湾的钟楼。"
+ },
+ "师傅等一等": {
+  "name": "wait.wav",
+  "passenger": true,
+  "text": "师傅，等一等！"
+ },
+ "谢谢师傅": {
+  "name": "thanks.wav",
+  "passenger": true,
+  "text": "谢谢师傅！"
  }
 }

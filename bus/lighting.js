@@ -121,7 +121,7 @@ function cityLens(renderer,scene,camera){
  const quadCamera=new T.OrthographicCamera(-1,1,1,-1,0,1)
  const screen=new T.Scene()
  const uniforms={
-  nearZ:{value:camera.near},photo:{value:frame.texture},depthMap:{value:frame.depthTexture},
+  nearZ:{value:camera.near},farZ:{value:camera.far},photo:{value:frame.texture},depthMap:{value:frame.depthTexture},
   haze:{value:null},px:{value:new T.Vector2()},night:{value:0},city:{value:0}
  }
  function pass(fragment){
@@ -132,10 +132,10 @@ function cityLens(renderer,scene,camera){
     varying vec2 st;
     uniform vec2 px;
     uniform sampler2D photo,depthMap,haze;
-    uniform float night,city,nearZ;
+    uniform float night,city,nearZ,farZ;
     float distAt(vec2 p){
       float z=texture2D(depthMap,p).r;
-      return nearZ/(1.-(1.-nearZ/600.)*z);
+      return nearZ/(1.-(1.-nearZ/farZ)*z);
     }
     `+fragment
   })
@@ -191,6 +191,7 @@ function cityLens(renderer,scene,camera){
   frame.setSize(w,h)
   soft.setSize(Math.ceil(w/2),Math.ceil(h/2))
   uniforms.nearZ.value=camera.near
+  uniforms.farZ.value=camera.far
   uniforms.px.value.set(1/w,1/h)
   uniforms.night.value=+night
   uniforms.city.value=+map

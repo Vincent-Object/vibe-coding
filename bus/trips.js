@@ -58,6 +58,7 @@ function buildShore(at,mesh,paint){
    put(p.x,p.y-1,p.z,8.8,.76,2.4,ivory,cube,solid,yaw)
   }
   for(const side of [-1,1]){
+   if(side===1&&inBay(i,true))continue
    const q=section(i,side*4.89).p
    put(q.x,q.y-.33,q.z,.61,.86,1.23,ivory,cube,solid,yaw,0,pitch)
    if(side===1&&Math.abs(i-135)<6)continue
@@ -78,8 +79,12 @@ function buildShore(at,mesh,paint){
  return {start,end,point,near,miles,progress,samples,stop,size,speeds}
 }
 const ivory=0xf5e6cc
-function setTrip(b,id){
- b.trip=id;b.scenic=id!=='city'
+function setTrip(b,id,depot=b.depot){
+ b.depot=b.gift||depot||'west'
+ b.trip=id;b.reverse=id==='reverse';b.scenic=!b.reverse&&id!=='city'
+ assignDepot(b)
+ const distance=s=>wrap(b.reverse?b.exitD-s.d:s.d-b.exitD)
+ b.firstStop=(b.reverse?reverseStops:stops).filter(s=>serves(b,s)).reduce((a,c)=>distance(a)<distance(c)?a:c)
  b.path=id==='lake'?lake.shore.point:lake.at
  b.miles=id==='lake'?lake.shore.miles:k=>k
  b.progressAt=id==='lake'?lake.shore.progress:k=>k
@@ -88,6 +93,9 @@ function setTrip(b,id){
  b.guideKey=''
 }
 function serves(bus,s){
+ if(!!s.reverse!==bus.reverse)return false
+ if(s.hub==='airport')return bus.trip!=='peak'
+ if(s.hub==='rail')return bus.trip!=='lake'
  if(!s.lake)return !bus.scenic||s!==stops[2]
  if(!bus.scenic)return false
  if(s.shore)return bus.trip==='lake'
@@ -101,12 +109,15 @@ function initTrips(){
   b.g.rotation.order='YXZ'
   const config=fleet[i]
   const trip=tripFor(config,i)
-  setTrip(b,trip)
+  b.gift=config.gift
+  setTrip(b,trip,config.depot)
   // A file:// garage and its embedded map can have separate legacy storage.
   if(i<ownedCount&&config.trip!==trip)configureBus(i,trip)
  })
 }
 function routeSeparation(b,o){
+ if(b.reverse!==o.reverse)return Infinity
+ if(b.reverse)return wrap(b.d-o.d)
  const fork=lake.shore.start,join=lake.shore.end
  if(b.k===null&&o.k===null)return wrap(o.d-b.d)
  if(b.k===null)return wrap(lake.fork-b.d)+o.miles(o.k)
@@ -121,7 +132,7 @@ function routeSeparation(b,o){
 }
 // Re-elect from the head of each approach, independent of fleet array order.
 // Keep the grant until the rear of the bus has cleared the junction.
-function junctionLimit(distance,approach,stop){
+function junctionLimit(distance,approach,stop,cityMerge=false){
  let owner=null
  return bus=>{
   if(owner&&distance(owner)<-13)owner=null
@@ -129,7 +140,9 @@ function junctionLimit(distance,approach,stop){
   if(remaining<0||remaining>approach)return Infinity
   if(!owner){
    let closest=Infinity
-   for(const candidate of buses){
+   // A public bus on the lake ramp shares the city merge with cars.
+   const approaches=cityMerge&&passengerMode?buses.concat(traffic):buses
+   for(const candidate of approaches){
     const gap=distance(candidate)
     if(gap>=0&&gap<closest){owner=candidate;closest=gap}
    }
@@ -138,7 +151,7 @@ function junctionLimit(distance,approach,stop){
  }
 }
 const shoreLimit=junctionLimit(b=>b.k===null?-Infinity:b.miles(lake.shore.end)-b.miles(b.k),52,32)
-const mergeLimit=junctionLimit(b=>!onRing(b)?-Infinity:b.k===null?lake.merge-b.d:lake.metres-b.k,37,21)
+const mergeLimit=junctionLimit(b=>b.reverse||b.phase&&!onRing(b)?-Infinity:b.k==null?lake.merge-b.d:lake.metres-b.k,37,21,true)
 function tourGuide(bus){
  if(bus.k===null)return ''
  const k=bus.k,shore=bus.trip==='lake'
@@ -212,7 +225,10 @@ function countryTraffic(){
    const fade=T.MathUtils.smoothstep(edge,shore?25:13,shore?37:22)
    g.visible=fade>0
    if(!fade)continue
-   const {p,yaw,pitch}=(shore?road.point:road.at)(k,cycle?-3.53:-1.62)
+   const lane=cycle?-3.53:-1.62
+   const location=(shore?road.point:road.at)(k,lane)
+   const {p,yaw,pitch}=location
+   if(!cycle)rescue.makeRoom(p,shore?road.point:road.at,k,-1)
    g.position.copy(p);g.rotation.set(-pitch,yaw+Math.PI,0,'YXZ')
    g.scale.setScalar(fade)
    if(legs)legs.forEach((leg,i)=>leg.rotation.x=.54*Math.sin(time*6+offset*13+i*Math.PI))
@@ -224,10 +240,12 @@ function countryTraffic(){
 // the selected bus while the player looks around.
 let explorer=null,viewHold=null,selecting=0
 const scenicPlaces=[
- ['公交总站',22,0,90],['云湾立交',30,5,-119],['白帆码头',-78,0,-190],
+ ['云湾总站',22,0,90],['东城总站',124+cityExtension,0,-9],['公交维修站',165,0,103],['云湾立交',30,5,-119],['白帆码头',-78,0,-190],
+ ['机场 · 看起飞',213,9,-104,'takeoff'],['机场 · 看降落',213,9,-104,'landing'],['云湾高铁站',242,6,87,'rail'],
  ['湖心灯塔',51,3,-270],['云顶风车',125,31,-360],['观景台',92,26,-324]
 ]
 function openRoutes(index=current){
+ if(rescue.locked||buses[index].fault||repairLeft(buses[index]))return
  selecting=index
  announcer.cancel()
  $('dispatch').showModal()
@@ -240,19 +258,29 @@ function renderRoutes(){
   el.textContent=label;el.setAttribute('aria-pressed',active);el.onclick=fn
   return el
  }
- $('fleetList').replaceChildren(...buses.slice(0,ownedCount).map((o,i)=>button((i===current?'驾驶中 · ':'')+o.route+' · '+itineraries[o.pending||o.trip].short,i===selecting,()=>{selecting=i;renderRoutes()})))
- $('plans').replaceChildren(...Object.entries(itineraries).map(([id,plan])=>{
-  const el=button(plan.name,(b.pending||b.trip)===id,()=>{
-   if(lineLocked(b))b.pending=id===b.trip?null:id
-   else setTrip(b,id)
-   configureBus(selecting,id)
-   renderRoutes()
-  })
-  const desc=document.createElement('small')
-  desc.textContent=plan.desc;el.append(desc)
+ const plan=b.pending||b
+ function schedule(trip,depot){
+  if(lineLocked(b))b.pending=trip===b.trip&&depot===b.depot?null:{trip,depot}
+  else setTrip(b,trip,depot)
+  configureBus(selecting,trip,depot)
+  renderRoutes()
+ }
+ $('fleetList').replaceChildren(...buses.map((o,i)=>{
+  const next=o.pending||o
+  const el=button((i===current?'驾驶中 · ':'')+o.route+' · '+depots[next.depot].slice(0,2)+' · '+itineraries[next.trip].short,i===selecting,()=>{selecting=i;renderRoutes()})
+  if(repairLeft(o)||o.fault){el.textContent=o.route+' · '+serviceLabel(o);el.disabled=true}
   return el
  }))
- $('timing').textContent=b.pending?'已排班 · 回总站后改走'+itineraries[b.pending].name:lineLocked(b)?'本趟已发车，换线将在下一趟生效':'选择后立即生效，自动记住每辆车的线路'
+ $('baseList').replaceChildren(...Object.entries(depots).filter(([id])=>!b.gift||id===b.gift).map(([id,name])=>
+  button(name+(b.gift?' · 专属赠车':''),plan.depot===id,()=>schedule(plan.trip,id))))
+ $('plans').replaceChildren(...Object.entries(itineraries).map(([id,item])=>{
+  const el=button(item.name,plan.trip===id,()=>schedule(id,plan.depot))
+  const desc=document.createElement('small')
+  desc.textContent=item.desc;el.append(desc)
+  return el
+ }))
+ $('timing').textContent=b.pending?'下趟从'+depots[plan.depot]+'出发 · '+itineraries[plan.trip].name:lineLocked(b)?'本趟已发车，调整将在回站后生效':'停场中，选择后立即生效并保存'
+ $('pick').disabled=!!repairLeft(b)||!!b.fault
  $('pick').textContent=(selecting===current?'继续驾驶 ':'切换驾驶 ')+b.route+' 路'
 }
 function installTrips(){
@@ -271,9 +299,22 @@ function installTrips(){
   enterExplore(buses[selecting].g.position)
  }
  $('returnBus').onclick=leaveExplore
- $('places').replaceChildren(...scenicPlaces.map(([label,x,y,z])=>{
+ $('places').replaceChildren(...scenicPlaces.map(([label,x,y,z,view])=>{
   const btn=document.createElement('button');btn.textContent=label
-  btn.onclick=()=>{explorer.focus.set(x,y,z);explorer.pitch=.45;zoom=1;orbit=0}
+  btn.onclick=()=>{
+   if(view){
+    explorer.focus.set(x,y,z)
+    const train=view==='rail'
+    explorer.pitch=train?.16:.19
+    orbit=train?Math.PI-.19:.14
+    zoom=train?.84:1.38
+    if(!train)airport.launch(view==='landing',true)
+    return
+   }
+   const site=label==='公交维修站'
+   explorer.focus.set(x,y,z);explorer.pitch=site?.9:.45
+   zoom=site?1.6:1;orbit=site?Math.PI:0
+  }
   return btn
  }))
  $('lookout').onclick=()=>{
@@ -297,14 +338,14 @@ function leaveExplore(){
  explorer=null;viewHold=null;keys.clear()
  document.querySelectorAll('#pad button').forEach((el,i)=>el.textContent=['◀','▶','刹车','加速'][i])
  document.body.classList.remove('exploring')
- changeView(previous);auto=automatic
+ changeView(previous);auto=automatic;updateUI()
 }
 function freeCamera(dt){
  const {focus,pitch}=explorer
  const f=Number(keys.has('w'))-Number(keys.has('s')),s=Number(keys.has('d'))-Number(keys.has('a'))
  const speed=dt*47
- focus.x=T.MathUtils.clamp(focus.x+(s*Math.cos(orbit)-f*Math.sin(orbit))*speed,-172,210)
- focus.z=T.MathUtils.clamp(focus.z-(f*Math.cos(orbit)+s*Math.sin(orbit))*speed,-395,120)
+ focus.x=T.MathUtils.clamp(focus.x+(s*Math.cos(orbit)-f*Math.sin(orbit))*speed,-172,210+cityExtension)
+ focus.z=T.MathUtils.clamp(focus.z-(f*Math.cos(orbit)+s*Math.sin(orbit))*speed,-395,158)
  focus.y=T.MathUtils.clamp(focus.y+speed*(Number(keys.has('e'))-Number(keys.has('q'))),0,90)
  const r=zoom*45
  camera.position.set(focus.x+Math.sin(orbit)*r*Math.cos(pitch),focus.y+r*Math.sin(pitch),focus.z+Math.cos(orbit)*r*Math.cos(pitch))

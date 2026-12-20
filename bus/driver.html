@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>公交车驾驶员 - 小朋友乐园</title>
-<script src="three.min.js"></script>
+<script src="three.min.js"></script><script src="plates.js?v=review29"></script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
@@ -249,6 +249,14 @@ function deckX(o, z) {
 function mp(mesh, x, y, z) { mesh.position.set(x, y, z); return mesh; }
 
 /* ═══ BUS MODEL ═══ */
+let highwayNumber=80000
+function highwayBus(){
+  try{
+    const state=JSON.parse(localStorage.getItem('yunwan.collection.1'))
+    const chosen=JSON.parse(localStorage.getItem('driveBusData'))
+    return state?.buses.find(b=>b.id===(chosen?.id??state.selected))||chosen||state?.buses[0]||{}
+  }catch{return {}}
+}
 function makeBus() {
   var g = new THREE.Group();
   var m = function(c) { return new THREE.MeshLambertMaterial({ color: c }); };
@@ -289,6 +297,7 @@ function makeBus() {
   });
   // bumper
   g.add(mp(new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.45, 0.3), m(0xBDBDBD)), 0, 0.6, -4.6));
+  BusPlates.mount(g,BusPlates.register(highwayBus()),{front:-4.56,rear:4.56,height:1.08})
   // route sign
   g.add(mp(new THREE.Mesh(new THREE.BoxGeometry(2, 0.5, 0.08), m(0xFF8F00)), 0, 3.65, -4.3));
   g.userData.wheels = wheels;
@@ -450,6 +459,8 @@ function makeNPCBus(routeNum) {
     g.add(mp(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.07), new THREE.MeshBasicMaterial({ color: 0xFF1744 })), x, 1.1, 4.5));
   });
   if (routeNum) g.add(makeRouteSign(routeNum));
+  const serial=String(++highwayNumber)
+  BusPlates.mount(g,{serial,power:highwayNumber%2?'electric':'fuel'},{front:-4.45,rear:4.45});
   return g;
 }
 
@@ -1452,7 +1463,11 @@ function initGame() {
     npcVehicles = npcVehicles.filter(function(npc) {
       npc.wz += npc.speed * dt * 30;
       npc.mesh.position.z = npc.wz;
-      if (npc.wz > G.pz + 130) { scene.remove(npc.mesh); return false; }
+      if (npc.wz > G.pz + 130) {
+        const plate=npc.mesh.getObjectByName('registration')
+        if(plate){plate.material.map.dispose();plate.material.dispose();plate.geometry.dispose()}
+        scene.remove(npc.mesh); return false;
+      }
       return true;
     });
 

@@ -245,6 +245,7 @@ canvas {
   </div>
 </div>
 
+<script src="plates.js?v=review29"></script>
 <script>
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -379,6 +380,7 @@ if (rawBuses.length === 0) {
   rawBuses.push({ id: 1, color: '#e63946', route: '101' });
 }
 
+for(const b of rawBuses)BusPlates.register(b,rawBuses)
 let allPathPoints = [];
 
 function refreshPaths() {
@@ -744,6 +746,10 @@ function drawSmallBus(bus, isSelected) {
   ctx.fillStyle = 'rgba(135,206,235,0.85)';
   ctx.fillRect(-bw/2 + 3, -bh/2 + 3, bw * 0.62, bh - 6);
 
+  for(const x of [-40,36]){
+    ctx.fillStyle='#ffcb2b';ctx.fillRect(x,-8,4,16)
+    if(bus.power==='electric'){ctx.fillStyle='#61e87e';ctx.fillRect(x,-4,4,12)}
+  }
   if (bus.route) {
     ctx.save();
     ctx.rotate(-angle);
@@ -914,6 +920,9 @@ function renderSidePanel() {
       <div class="bus-state-text">${stateText}</div>
     `;
     item.querySelector('.bus-route-badge').textContent=bus.route||'?';
+    const reg=BusPlates.badge(bus)
+    reg.style.fontSize='12px'
+    item.querySelector('.bus-state-text').append(document.createElement('br'),reg)
     item.addEventListener('click', () => selectBus(i));
     listEl.appendChild(item);
   }
@@ -1045,7 +1054,7 @@ document.getElementById('backBtn').addEventListener('click', () => {
 document.getElementById('driveBusBtn').addEventListener('click', () => {
   if (activeBuses.length === 0) return;
   var bus = activeBuses[selectedBusIdx];
-  localStorage.setItem('driveBusData', JSON.stringify({ route: bus.route || '', color: bus.color || '#1565C0' }));
+  localStorage.setItem('driveBusData', JSON.stringify({ id:bus.id,serial:bus.serial,power:bus.power,route: bus.route || '', color: bus.color || '#1565C0' }));
   window.open('river.html?drive&id='+encodeURIComponent(bus.id), '_blank');
 });
 

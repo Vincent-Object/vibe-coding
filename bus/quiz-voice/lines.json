@@ -1,0 +1,1532 @@
+[
+ {
+  "key": "第一个",
+  "text": "第一个。",
+  "lang": "zh",
+  "file": "quiz-0.wav"
+ },
+ {
+  "key": "第二个",
+  "text": "第二个。",
+  "lang": "zh",
+  "file": "quiz-1.wav"
+ },
+ {
+  "key": "第三个",
+  "text": "第三个。",
+  "lang": "zh",
+  "file": "quiz-2.wav"
+ },
+ {
+  "key": "0",
+  "text": "零。",
+  "lang": "zh",
+  "file": "quiz-3.wav"
+ },
+ {
+  "key": "1",
+  "text": "一。",
+  "lang": "zh",
+  "file": "quiz-4.wav"
+ },
+ {
+  "key": "2",
+  "text": "二。",
+  "lang": "zh",
+  "file": "quiz-5.wav"
+ },
+ {
+  "key": "3",
+  "text": "三。",
+  "lang": "zh",
+  "file": "quiz-6.wav"
+ },
+ {
+  "key": "4",
+  "text": "四。",
+  "lang": "zh",
+  "file": "quiz-7.wav"
+ },
+ {
+  "key": "5",
+  "text": "五。",
+  "lang": "zh",
+  "file": "quiz-8.wav"
+ },
+ {
+  "key": "6",
+  "text": "六。",
+  "lang": "zh",
+  "file": "quiz-9.wav"
+ },
+ {
+  "key": "7",
+  "text": "七。",
+  "lang": "zh",
+  "file": "quiz-10.wav"
+ },
+ {
+  "key": "8",
+  "text": "八。",
+  "lang": "zh",
+  "file": "quiz-11.wav"
+ },
+ {
+  "key": "9",
+  "text": "九。",
+  "lang": "zh",
+  "file": "quiz-12.wav"
+ },
+ {
+  "key": "10",
+  "text": "十。",
+  "lang": "zh",
+  "file": "quiz-13.wav"
+ },
+ {
+  "key": "1 + 0 = ？",
+  "text": "一加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-14.wav"
+ },
+ {
+  "key": "1 + 1 = ？",
+  "text": "一加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-15.wav"
+ },
+ {
+  "key": "1 + 2 = ？",
+  "text": "一加二，等于几？",
+  "lang": "zh",
+  "file": "quiz-16.wav"
+ },
+ {
+  "key": "1 + 3 = ？",
+  "text": "一加三，等于几？",
+  "lang": "zh",
+  "file": "quiz-17.wav"
+ },
+ {
+  "key": "1 + 4 = ？",
+  "text": "一加四，等于几？",
+  "lang": "zh",
+  "file": "quiz-18.wav"
+ },
+ {
+  "key": "1 + 5 = ？",
+  "text": "一加五，等于几？",
+  "lang": "zh",
+  "file": "quiz-19.wav"
+ },
+ {
+  "key": "1 + 6 = ？",
+  "text": "一加六，等于几？",
+  "lang": "zh",
+  "file": "quiz-20.wav"
+ },
+ {
+  "key": "1 + 7 = ？",
+  "text": "一加七，等于几？",
+  "lang": "zh",
+  "file": "quiz-21.wav"
+ },
+ {
+  "key": "1 + 8 = ？",
+  "text": "一加八，等于几？",
+  "lang": "zh",
+  "file": "quiz-22.wav"
+ },
+ {
+  "key": "1 + 9 = ？",
+  "text": "一加九，等于几？",
+  "lang": "zh",
+  "file": "quiz-23.wav"
+ },
+ {
+  "key": "1 − 0 = ？",
+  "text": "一减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-24.wav"
+ },
+ {
+  "key": "1 − 1 = ？",
+  "text": "一减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-25.wav"
+ },
+ {
+  "key": "2 + 0 = ？",
+  "text": "二加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-26.wav"
+ },
+ {
+  "key": "2 + 1 = ？",
+  "text": "二加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-27.wav"
+ },
+ {
+  "key": "2 + 2 = ？",
+  "text": "二加二，等于几？",
+  "lang": "zh",
+  "file": "quiz-28.wav"
+ },
+ {
+  "key": "2 + 3 = ？",
+  "text": "二加三，等于几？",
+  "lang": "zh",
+  "file": "quiz-29.wav"
+ },
+ {
+  "key": "2 + 4 = ？",
+  "text": "二加四，等于几？",
+  "lang": "zh",
+  "file": "quiz-30.wav"
+ },
+ {
+  "key": "2 + 5 = ？",
+  "text": "二加五，等于几？",
+  "lang": "zh",
+  "file": "quiz-31.wav"
+ },
+ {
+  "key": "2 + 6 = ？",
+  "text": "二加六，等于几？",
+  "lang": "zh",
+  "file": "quiz-32.wav"
+ },
+ {
+  "key": "2 + 7 = ？",
+  "text": "二加七，等于几？",
+  "lang": "zh",
+  "file": "quiz-33.wav"
+ },
+ {
+  "key": "2 + 8 = ？",
+  "text": "二加八，等于几？",
+  "lang": "zh",
+  "file": "quiz-34.wav"
+ },
+ {
+  "key": "2 − 0 = ？",
+  "text": "二减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-35.wav"
+ },
+ {
+  "key": "2 − 1 = ？",
+  "text": "二减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-36.wav"
+ },
+ {
+  "key": "2 − 2 = ？",
+  "text": "二减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-37.wav"
+ },
+ {
+  "key": "3 + 0 = ？",
+  "text": "三加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-38.wav"
+ },
+ {
+  "key": "3 + 1 = ？",
+  "text": "三加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-39.wav"
+ },
+ {
+  "key": "3 + 2 = ？",
+  "text": "三加二，等于几？",
+  "lang": "zh",
+  "file": "quiz-40.wav"
+ },
+ {
+  "key": "3 + 3 = ？",
+  "text": "三加三，等于几？",
+  "lang": "zh",
+  "file": "quiz-41.wav"
+ },
+ {
+  "key": "3 + 4 = ？",
+  "text": "三加四，等于几？",
+  "lang": "zh",
+  "file": "quiz-42.wav"
+ },
+ {
+  "key": "3 + 5 = ？",
+  "text": "三加五，等于几？",
+  "lang": "zh",
+  "file": "quiz-43.wav"
+ },
+ {
+  "key": "3 + 6 = ？",
+  "text": "三加六，等于几？",
+  "lang": "zh",
+  "file": "quiz-44.wav"
+ },
+ {
+  "key": "3 + 7 = ？",
+  "text": "三加七，等于几？",
+  "lang": "zh",
+  "file": "quiz-45.wav"
+ },
+ {
+  "key": "3 − 0 = ？",
+  "text": "三减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-46.wav"
+ },
+ {
+  "key": "3 − 1 = ？",
+  "text": "三减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-47.wav"
+ },
+ {
+  "key": "3 − 2 = ？",
+  "text": "三减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-48.wav"
+ },
+ {
+  "key": "3 − 3 = ？",
+  "text": "三减三，等于几？",
+  "lang": "zh",
+  "file": "quiz-49.wav"
+ },
+ {
+  "key": "4 + 0 = ？",
+  "text": "四加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-50.wav"
+ },
+ {
+  "key": "4 + 1 = ？",
+  "text": "四加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-51.wav"
+ },
+ {
+  "key": "4 + 2 = ？",
+  "text": "四加二，等于几？",
+  "lang": "zh",
+  "file": "quiz-52.wav"
+ },
+ {
+  "key": "4 + 3 = ？",
+  "text": "四加三，等于几？",
+  "lang": "zh",
+  "file": "quiz-53.wav"
+ },
+ {
+  "key": "4 + 4 = ？",
+  "text": "四加四，等于几？",
+  "lang": "zh",
+  "file": "quiz-54.wav"
+ },
+ {
+  "key": "4 + 5 = ？",
+  "text": "四加五，等于几？",
+  "lang": "zh",
+  "file": "quiz-55.wav"
+ },
+ {
+  "key": "4 + 6 = ？",
+  "text": "四加六，等于几？",
+  "lang": "zh",
+  "file": "quiz-56.wav"
+ },
+ {
+  "key": "4 − 0 = ？",
+  "text": "四减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-57.wav"
+ },
+ {
+  "key": "4 − 1 = ？",
+  "text": "四减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-58.wav"
+ },
+ {
+  "key": "4 − 2 = ？",
+  "text": "四减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-59.wav"
+ },
+ {
+  "key": "4 − 3 = ？",
+  "text": "四减三，等于几？",
+  "lang": "zh",
+  "file": "quiz-60.wav"
+ },
+ {
+  "key": "4 − 4 = ？",
+  "text": "四减四，等于几？",
+  "lang": "zh",
+  "file": "quiz-61.wav"
+ },
+ {
+  "key": "5 + 0 = ？",
+  "text": "五加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-62.wav"
+ },
+ {
+  "key": "5 + 1 = ？",
+  "text": "五加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-63.wav"
+ },
+ {
+  "key": "5 + 2 = ？",
+  "text": "五加二，等于几？",
+  "lang": "zh",
+  "file": "quiz-64.wav"
+ },
+ {
+  "key": "5 + 3 = ？",
+  "text": "五加三，等于几？",
+  "lang": "zh",
+  "file": "quiz-65.wav"
+ },
+ {
+  "key": "5 + 4 = ？",
+  "text": "五加四，等于几？",
+  "lang": "zh",
+  "file": "quiz-66.wav"
+ },
+ {
+  "key": "5 + 5 = ？",
+  "text": "五加五，等于几？",
+  "lang": "zh",
+  "file": "quiz-67.wav"
+ },
+ {
+  "key": "5 − 0 = ？",
+  "text": "五减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-68.wav"
+ },
+ {
+  "key": "5 − 1 = ？",
+  "text": "五减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-69.wav"
+ },
+ {
+  "key": "5 − 2 = ？",
+  "text": "五减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-70.wav"
+ },
+ {
+  "key": "5 − 3 = ？",
+  "text": "五减三，等于几？",
+  "lang": "zh",
+  "file": "quiz-71.wav"
+ },
+ {
+  "key": "5 − 4 = ？",
+  "text": "五减四，等于几？",
+  "lang": "zh",
+  "file": "quiz-72.wav"
+ },
+ {
+  "key": "5 − 5 = ？",
+  "text": "五减五，等于几？",
+  "lang": "zh",
+  "file": "quiz-73.wav"
+ },
+ {
+  "key": "6 + 0 = ？",
+  "text": "六加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-74.wav"
+ },
+ {
+  "key": "6 + 1 = ？",
+  "text": "六加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-75.wav"
+ },
+ {
+  "key": "6 + 2 = ？",
+  "text": "六加二，等于几？",
+  "lang": "zh",
+  "file": "quiz-76.wav"
+ },
+ {
+  "key": "6 + 3 = ？",
+  "text": "六加三，等于几？",
+  "lang": "zh",
+  "file": "quiz-77.wav"
+ },
+ {
+  "key": "6 + 4 = ？",
+  "text": "六加四，等于几？",
+  "lang": "zh",
+  "file": "quiz-78.wav"
+ },
+ {
+  "key": "6 − 0 = ？",
+  "text": "六减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-79.wav"
+ },
+ {
+  "key": "6 − 1 = ？",
+  "text": "六减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-80.wav"
+ },
+ {
+  "key": "6 − 2 = ？",
+  "text": "六减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-81.wav"
+ },
+ {
+  "key": "6 − 3 = ？",
+  "text": "六减三，等于几？",
+  "lang": "zh",
+  "file": "quiz-82.wav"
+ },
+ {
+  "key": "6 − 4 = ？",
+  "text": "六减四，等于几？",
+  "lang": "zh",
+  "file": "quiz-83.wav"
+ },
+ {
+  "key": "6 − 5 = ？",
+  "text": "六减五，等于几？",
+  "lang": "zh",
+  "file": "quiz-84.wav"
+ },
+ {
+  "key": "6 − 6 = ？",
+  "text": "六减六，等于几？",
+  "lang": "zh",
+  "file": "quiz-85.wav"
+ },
+ {
+  "key": "7 + 0 = ？",
+  "text": "七加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-86.wav"
+ },
+ {
+  "key": "7 + 1 = ？",
+  "text": "七加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-87.wav"
+ },
+ {
+  "key": "7 + 2 = ？",
+  "text": "七加二，等于几？",
+  "lang": "zh",
+  "file": "quiz-88.wav"
+ },
+ {
+  "key": "7 + 3 = ？",
+  "text": "七加三，等于几？",
+  "lang": "zh",
+  "file": "quiz-89.wav"
+ },
+ {
+  "key": "7 − 0 = ？",
+  "text": "七减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-90.wav"
+ },
+ {
+  "key": "7 − 1 = ？",
+  "text": "七减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-91.wav"
+ },
+ {
+  "key": "7 − 2 = ？",
+  "text": "七减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-92.wav"
+ },
+ {
+  "key": "7 − 3 = ？",
+  "text": "七减三，等于几？",
+  "lang": "zh",
+  "file": "quiz-93.wav"
+ },
+ {
+  "key": "7 − 4 = ？",
+  "text": "七减四，等于几？",
+  "lang": "zh",
+  "file": "quiz-94.wav"
+ },
+ {
+  "key": "7 − 5 = ？",
+  "text": "七减五，等于几？",
+  "lang": "zh",
+  "file": "quiz-95.wav"
+ },
+ {
+  "key": "7 − 6 = ？",
+  "text": "七减六，等于几？",
+  "lang": "zh",
+  "file": "quiz-96.wav"
+ },
+ {
+  "key": "7 − 7 = ？",
+  "text": "七减七，等于几？",
+  "lang": "zh",
+  "file": "quiz-97.wav"
+ },
+ {
+  "key": "8 + 0 = ？",
+  "text": "八加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-98.wav"
+ },
+ {
+  "key": "8 + 1 = ？",
+  "text": "八加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-99.wav"
+ },
+ {
+  "key": "8 + 2 = ？",
+  "text": "八加二，等于几？",
+  "lang": "zh",
+  "file": "quiz-100.wav"
+ },
+ {
+  "key": "8 − 0 = ？",
+  "text": "八减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-101.wav"
+ },
+ {
+  "key": "8 − 1 = ？",
+  "text": "八减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-102.wav"
+ },
+ {
+  "key": "8 − 2 = ？",
+  "text": "八减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-103.wav"
+ },
+ {
+  "key": "8 − 3 = ？",
+  "text": "八减三，等于几？",
+  "lang": "zh",
+  "file": "quiz-104.wav"
+ },
+ {
+  "key": "8 − 4 = ？",
+  "text": "八减四，等于几？",
+  "lang": "zh",
+  "file": "quiz-105.wav"
+ },
+ {
+  "key": "8 − 5 = ？",
+  "text": "八减五，等于几？",
+  "lang": "zh",
+  "file": "quiz-106.wav"
+ },
+ {
+  "key": "8 − 6 = ？",
+  "text": "八减六，等于几？",
+  "lang": "zh",
+  "file": "quiz-107.wav"
+ },
+ {
+  "key": "8 − 7 = ？",
+  "text": "八减七，等于几？",
+  "lang": "zh",
+  "file": "quiz-108.wav"
+ },
+ {
+  "key": "8 − 8 = ？",
+  "text": "八减八，等于几？",
+  "lang": "zh",
+  "file": "quiz-109.wav"
+ },
+ {
+  "key": "9 + 0 = ？",
+  "text": "九加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-110.wav"
+ },
+ {
+  "key": "9 + 1 = ？",
+  "text": "九加一，等于几？",
+  "lang": "zh",
+  "file": "quiz-111.wav"
+ },
+ {
+  "key": "9 − 0 = ？",
+  "text": "九减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-112.wav"
+ },
+ {
+  "key": "9 − 1 = ？",
+  "text": "九减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-113.wav"
+ },
+ {
+  "key": "9 − 2 = ？",
+  "text": "九减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-114.wav"
+ },
+ {
+  "key": "9 − 3 = ？",
+  "text": "九减三，等于几？",
+  "lang": "zh",
+  "file": "quiz-115.wav"
+ },
+ {
+  "key": "9 − 4 = ？",
+  "text": "九减四，等于几？",
+  "lang": "zh",
+  "file": "quiz-116.wav"
+ },
+ {
+  "key": "9 − 5 = ？",
+  "text": "九减五，等于几？",
+  "lang": "zh",
+  "file": "quiz-117.wav"
+ },
+ {
+  "key": "9 − 6 = ？",
+  "text": "九减六，等于几？",
+  "lang": "zh",
+  "file": "quiz-118.wav"
+ },
+ {
+  "key": "9 − 7 = ？",
+  "text": "九减七，等于几？",
+  "lang": "zh",
+  "file": "quiz-119.wav"
+ },
+ {
+  "key": "9 − 8 = ？",
+  "text": "九减八，等于几？",
+  "lang": "zh",
+  "file": "quiz-120.wav"
+ },
+ {
+  "key": "9 − 9 = ？",
+  "text": "九减九，等于几？",
+  "lang": "zh",
+  "file": "quiz-121.wav"
+ },
+ {
+  "key": "10 + 0 = ？",
+  "text": "十加零，等于几？",
+  "lang": "zh",
+  "file": "quiz-122.wav"
+ },
+ {
+  "key": "10 − 0 = ？",
+  "text": "十减零，等于几？",
+  "lang": "zh",
+  "file": "quiz-123.wav"
+ },
+ {
+  "key": "10 − 1 = ？",
+  "text": "十减一，等于几？",
+  "lang": "zh",
+  "file": "quiz-124.wav"
+ },
+ {
+  "key": "10 − 2 = ？",
+  "text": "十减二，等于几？",
+  "lang": "zh",
+  "file": "quiz-125.wav"
+ },
+ {
+  "key": "10 − 3 = ？",
+  "text": "十减三，等于几？",
+  "lang": "zh",
+  "file": "quiz-126.wav"
+ },
+ {
+  "key": "10 − 4 = ？",
+  "text": "十减四，等于几？",
+  "lang": "zh",
+  "file": "quiz-127.wav"
+ },
+ {
+  "key": "10 − 5 = ？",
+  "text": "十减五，等于几？",
+  "lang": "zh",
+  "file": "quiz-128.wav"
+ },
+ {
+  "key": "10 − 6 = ？",
+  "text": "十减六，等于几？",
+  "lang": "zh",
+  "file": "quiz-129.wav"
+ },
+ {
+  "key": "10 − 7 = ？",
+  "text": "十减七，等于几？",
+  "lang": "zh",
+  "file": "quiz-130.wav"
+ },
+ {
+  "key": "10 − 8 = ？",
+  "text": "十减八，等于几？",
+  "lang": "zh",
+  "file": "quiz-131.wav"
+ },
+ {
+  "key": "10 − 9 = ？",
+  "text": "十减九，等于几？",
+  "lang": "zh",
+  "file": "quiz-132.wav"
+ },
+ {
+  "key": "10 − 10 = ？",
+  "text": "十减十，等于几？",
+  "lang": "zh",
+  "file": "quiz-133.wav"
+ },
+ {
+  "key": "“苹果”用英语怎么说？",
+  "text": "“苹果”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-134.wav"
+ },
+ {
+  "key": "“香蕉”用英语怎么说？",
+  "text": "“香蕉”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-135.wav"
+ },
+ {
+  "key": "“牛奶”用英语怎么说？",
+  "text": "“牛奶”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-136.wav"
+ },
+ {
+  "key": "“水”用英语怎么说？",
+  "text": "“水”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-137.wav"
+ },
+ {
+  "key": "“猫”用英语怎么说？",
+  "text": "“猫”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-138.wav"
+ },
+ {
+  "key": "“狗”用英语怎么说？",
+  "text": "“狗”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-139.wav"
+ },
+ {
+  "key": "“老虎”用英语怎么说？",
+  "text": "“老虎”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-140.wav"
+ },
+ {
+  "key": "“小鸟”用英语怎么说？",
+  "text": "“小鸟”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-141.wav"
+ },
+ {
+  "key": "“公交车”用英语怎么说？",
+  "text": "“公交车”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-142.wav"
+ },
+ {
+  "key": "“火车”用英语怎么说？",
+  "text": "“火车”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-143.wav"
+ },
+ {
+  "key": "“太阳”用英语怎么说？",
+  "text": "“太阳”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-144.wav"
+ },
+ {
+  "key": "“月亮”用英语怎么说？",
+  "text": "“月亮”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-145.wav"
+ },
+ {
+  "key": "“书”用英语怎么说？",
+  "text": "“书”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-146.wav"
+ },
+ {
+  "key": "“红色”用英语怎么说？",
+  "text": "“红色”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-147.wav"
+ },
+ {
+  "key": "“蓝色”用英语怎么说？",
+  "text": "“蓝色”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-148.wav"
+ },
+ {
+  "key": "“星星”用英语怎么说？",
+  "text": "“星星”用英语怎么说？",
+  "lang": "zh",
+  "file": "quiz-149.wav"
+ },
+ {
+  "key": "什么车没有轮子，却能跟着风转？",
+  "text": "什么车没有轮子，却能跟着风转？",
+  "lang": "zh",
+  "file": "quiz-150.wav"
+ },
+ {
+  "key": "风车",
+  "text": "风车",
+  "lang": "zh",
+  "file": "quiz-151.wav"
+ },
+ {
+  "key": "火车",
+  "text": "火车",
+  "lang": "zh",
+  "file": "quiz-152.wav"
+ },
+ {
+  "key": "汽车",
+  "text": "汽车",
+  "lang": "zh",
+  "file": "quiz-153.wav"
+ },
+ {
+  "key": "什么门永远关不上？",
+  "text": "什么门永远关不上？",
+  "lang": "zh",
+  "file": "quiz-154.wav"
+ },
+ {
+  "key": "球门",
+  "text": "球门",
+  "lang": "zh",
+  "file": "quiz-155.wav"
+ },
+ {
+  "key": "车门",
+  "text": "车门",
+  "lang": "zh",
+  "file": "quiz-156.wav"
+ },
+ {
+  "key": "房门",
+  "text": "房门",
+  "lang": "zh",
+  "file": "quiz-157.wav"
+ },
+ {
+  "key": "什么东西越擦越湿？",
+  "text": "什么东西越擦越湿？",
+  "lang": "zh",
+  "file": "quiz-158.wav"
+ },
+ {
+  "key": "毛巾",
+  "text": "毛巾",
+  "lang": "zh",
+  "file": "quiz-159.wav"
+ },
+ {
+  "key": "镜子",
+  "text": "镜子",
+  "lang": "zh",
+  "file": "quiz-160.wav"
+ },
+ {
+  "key": "黑板",
+  "text": "黑板",
+  "lang": "zh",
+  "file": "quiz-161.wav"
+ },
+ {
+  "key": "什么东西有很多牙，却不会咬人？",
+  "text": "什么东西有很多牙，却不会咬人？",
+  "lang": "zh",
+  "file": "quiz-162.wav"
+ },
+ {
+  "key": "梳子",
+  "text": "梳子",
+  "lang": "zh",
+  "file": "quiz-163.wav"
+ },
+ {
+  "key": "小狗",
+  "text": "小狗",
+  "lang": "zh",
+  "file": "quiz-164.wav"
+ },
+ {
+  "key": "狮子",
+  "text": "狮子",
+  "lang": "zh",
+  "file": "quiz-165.wav"
+ },
+ {
+  "key": "什么布不能拿来做衣服？",
+  "text": "什么布不能拿来做衣服？",
+  "lang": "zh",
+  "file": "quiz-166.wav"
+ },
+ {
+  "key": "瀑布",
+  "text": "瀑布",
+  "lang": "zh",
+  "file": "quiz-167.wav"
+ },
+ {
+  "key": "棉布",
+  "text": "棉布",
+  "lang": "zh",
+  "file": "quiz-168.wav"
+ },
+ {
+  "key": "花布",
+  "text": "花布",
+  "lang": "zh",
+  "file": "quiz-169.wav"
+ },
+ {
+  "key": "什么东西有两只手，却不能拍掌，还能告诉你时间？",
+  "text": "什么东西有两只手，却不能拍掌，还能告诉你时间？",
+  "lang": "zh",
+  "file": "quiz-170.wav"
+ },
+ {
+  "key": "钟表",
+  "text": "钟表",
+  "lang": "zh",
+  "file": "quiz-171.wav"
+ },
+ {
+  "key": "手套",
+  "text": "手套",
+  "lang": "zh",
+  "file": "quiz-172.wav"
+ },
+ {
+  "key": "机器人",
+  "text": "机器人",
+  "lang": "zh",
+  "file": "quiz-173.wav"
+ },
+ {
+  "key": "什么瓜不能吃，还能形容人有点笨？",
+  "text": "什么瓜不能吃，还能形容人有点笨？",
+  "lang": "zh",
+  "file": "quiz-174.wav"
+ },
+ {
+  "key": "傻瓜",
+  "text": "傻瓜",
+  "lang": "zh",
+  "file": "quiz-175.wav"
+ },
+ {
+  "key": "西瓜",
+  "text": "西瓜",
+  "lang": "zh",
+  "file": "quiz-176.wav"
+ },
+ {
+  "key": "冬瓜",
+  "text": "冬瓜",
+  "lang": "zh",
+  "file": "quiz-177.wav"
+ },
+ {
+  "key": "什么牛没有角，背着房子慢慢走？",
+  "text": "什么牛没有角，背着房子慢慢走？",
+  "lang": "zh",
+  "file": "quiz-178.wav"
+ },
+ {
+  "key": "蜗牛",
+  "text": "蜗牛",
+  "lang": "zh",
+  "file": "quiz-179.wav"
+ },
+ {
+  "key": "水牛",
+  "text": "水牛",
+  "lang": "zh",
+  "file": "quiz-180.wav"
+ },
+ {
+  "key": "黄牛",
+  "text": "黄牛",
+  "lang": "zh",
+  "file": "quiz-181.wav"
+ },
+ {
+  "key": "什么马不会跑，身上却有黑白条纹，还能让人过街？",
+  "text": "什么马不会跑，身上却有黑白条纹，还能让人过街？",
+  "lang": "zh",
+  "file": "quiz-182.wav"
+ },
+ {
+  "key": "斑马线",
+  "text": "斑马线",
+  "lang": "zh",
+  "file": "quiz-183.wav"
+ },
+ {
+  "key": "木马",
+  "text": "木马",
+  "lang": "zh",
+  "file": "quiz-184.wav"
+ },
+ {
+  "key": "海马",
+  "text": "海马",
+  "lang": "zh",
+  "file": "quiz-185.wav"
+ },
+ {
+  "key": "什么水不能喝，画画写字却用得上？",
+  "text": "什么水不能喝，画画写字却用得上？",
+  "lang": "zh",
+  "file": "quiz-186.wav"
+ },
+ {
+  "key": "墨水",
+  "text": "墨水",
+  "lang": "zh",
+  "file": "quiz-187.wav"
+ },
+ {
+  "key": "泉水",
+  "text": "泉水",
+  "lang": "zh",
+  "file": "quiz-188.wav"
+ },
+ {
+  "key": "白开水",
+  "text": "白开水",
+  "lang": "zh",
+  "file": "quiz-189.wav"
+ },
+ {
+  "key": "什么东西明明是你的，别人却比你更常叫它？",
+  "text": "什么东西明明是你的，别人却比你更常叫它？",
+  "lang": "zh",
+  "file": "quiz-190.wav"
+ },
+ {
+  "key": "名字",
+  "text": "名字",
+  "lang": "zh",
+  "file": "quiz-191.wav"
+ },
+ {
+  "key": "帽子",
+  "text": "帽子",
+  "lang": "zh",
+  "file": "quiz-192.wav"
+ },
+ {
+  "key": "书包",
+  "text": "书包",
+  "lang": "zh",
+  "file": "quiz-193.wav"
+ },
+ {
+  "key": "什么鱼会飞上天空，却不能游泳？",
+  "text": "什么鱼会飞上天空，却不能游泳？",
+  "lang": "zh",
+  "file": "quiz-194.wav"
+ },
+ {
+  "key": "鱼形风筝",
+  "text": "鱼形风筝",
+  "lang": "zh",
+  "file": "quiz-195.wav"
+ },
+ {
+  "key": "金鱼",
+  "text": "金鱼",
+  "lang": "zh",
+  "file": "quiz-196.wav"
+ },
+ {
+  "key": "鲤鱼",
+  "text": "鲤鱼",
+  "lang": "zh",
+  "file": "quiz-197.wav"
+ },
+ {
+  "key": "“ma” 的声母是什么？",
+  "text": "妈，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-198.wav"
+ },
+ {
+  "key": "“ma” 的韵母是什么？",
+  "text": "妈，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-199.wav"
+ },
+ {
+  "key": "“ba” 的声母是什么？",
+  "text": "八，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-200.wav"
+ },
+ {
+  "key": "“ba” 的韵母是什么？",
+  "text": "八，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-201.wav"
+ },
+ {
+  "key": "“tu” 的声母是什么？",
+  "text": "兔，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-202.wav"
+ },
+ {
+  "key": "“tu” 的韵母是什么？",
+  "text": "兔，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-203.wav"
+ },
+ {
+  "key": "“hua” 的声母是什么？",
+  "text": "花，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-204.wav"
+ },
+ {
+  "key": "“hua” 的韵母是什么？",
+  "text": "花，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-205.wav"
+ },
+ {
+  "key": "“gou” 的声母是什么？",
+  "text": "狗，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-206.wav"
+ },
+ {
+  "key": "“gou” 的韵母是什么？",
+  "text": "狗，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-207.wav"
+ },
+ {
+  "key": "“shan” 的声母是什么？",
+  "text": "山，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-208.wav"
+ },
+ {
+  "key": "“shan” 的韵母是什么？",
+  "text": "山，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-209.wav"
+ },
+ {
+  "key": "“mao” 的声母是什么？",
+  "text": "猫，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-210.wav"
+ },
+ {
+  "key": "“mao” 的韵母是什么？",
+  "text": "猫，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-211.wav"
+ },
+ {
+  "key": "“shu” 的声母是什么？",
+  "text": "书，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-212.wav"
+ },
+ {
+  "key": "“shu” 的韵母是什么？",
+  "text": "书，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-213.wav"
+ },
+ {
+  "key": "“che” 的声母是什么？",
+  "text": "车，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-214.wav"
+ },
+ {
+  "key": "“che” 的韵母是什么？",
+  "text": "车，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-215.wav"
+ },
+ {
+  "key": "“bai” 的声母是什么？",
+  "text": "白，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-216.wav"
+ },
+ {
+  "key": "“bai” 的韵母是什么？",
+  "text": "白，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-217.wav"
+ },
+ {
+  "key": "“mi” 的声母是什么？",
+  "text": "米，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-218.wav"
+ },
+ {
+  "key": "“mi” 的韵母是什么？",
+  "text": "米，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-219.wav"
+ },
+ {
+  "key": "“huo” 的声母是什么？",
+  "text": "火，这个音节的声母是什么？",
+  "lang": "zh",
+  "file": "quiz-220.wav"
+ },
+ {
+  "key": "“huo” 的韵母是什么？",
+  "text": "火，这个音节的韵母是什么？",
+  "lang": "zh",
+  "file": "quiz-221.wav"
+ },
+ {
+  "key": "m",
+  "text": "摸",
+  "lang": "zh",
+  "file": "quiz-222.wav"
+ },
+ {
+  "key": "b",
+  "text": "播",
+  "lang": "zh",
+  "file": "quiz-223.wav"
+ },
+ {
+  "key": "t",
+  "text": "特",
+  "lang": "zh",
+  "file": "quiz-224.wav"
+ },
+ {
+  "key": "h",
+  "text": "喝",
+  "lang": "zh",
+  "file": "quiz-225.wav"
+ },
+ {
+  "key": "g",
+  "text": "哥",
+  "lang": "zh",
+  "file": "quiz-226.wav"
+ },
+ {
+  "key": "sh",
+  "text": "诗",
+  "lang": "zh",
+  "file": "quiz-227.wav"
+ },
+ {
+  "key": "ch",
+  "text": "吃",
+  "lang": "zh",
+  "file": "quiz-228.wav"
+ },
+ {
+  "key": "a",
+  "text": "啊",
+  "lang": "zh",
+  "file": "quiz-229.wav"
+ },
+ {
+  "key": "u",
+  "text": "乌",
+  "lang": "zh",
+  "file": "quiz-230.wav"
+ },
+ {
+  "key": "ua",
+  "text": "蛙",
+  "lang": "zh",
+  "file": "quiz-231.wav"
+ },
+ {
+  "key": "ou",
+  "text": "欧",
+  "lang": "zh",
+  "file": "quiz-232.wav"
+ },
+ {
+  "key": "an",
+  "text": "安",
+  "lang": "zh",
+  "file": "quiz-233.wav"
+ },
+ {
+  "key": "ao",
+  "text": "凹",
+  "lang": "zh",
+  "file": "quiz-234.wav"
+ },
+ {
+  "key": "e",
+  "text": "鹅",
+  "lang": "zh",
+  "file": "quiz-235.wav"
+ },
+ {
+  "key": "ai",
+  "text": "哎",
+  "lang": "zh",
+  "file": "quiz-236.wav"
+ },
+ {
+  "key": "i",
+  "text": "衣",
+  "lang": "zh",
+  "file": "quiz-237.wav"
+ },
+ {
+  "key": "uo",
+  "text": "窝",
+  "lang": "zh",
+  "file": "quiz-238.wav"
+ },
+ {
+  "key": "apple",
+  "text": "apple.",
+  "lang": "en",
+  "file": "quiz-239.wav"
+ },
+ {
+  "key": "banana",
+  "text": "banana.",
+  "lang": "en",
+  "file": "quiz-240.wav"
+ },
+ {
+  "key": "milk",
+  "text": "milk.",
+  "lang": "en",
+  "file": "quiz-241.wav"
+ },
+ {
+  "key": "water",
+  "text": "water.",
+  "lang": "en",
+  "file": "quiz-242.wav"
+ },
+ {
+  "key": "cat",
+  "text": "cat.",
+  "lang": "en",
+  "file": "quiz-243.wav"
+ },
+ {
+  "key": "dog",
+  "text": "dog.",
+  "lang": "en",
+  "file": "quiz-244.wav"
+ },
+ {
+  "key": "tiger",
+  "text": "tiger.",
+  "lang": "en",
+  "file": "quiz-245.wav"
+ },
+ {
+  "key": "bird",
+  "text": "bird.",
+  "lang": "en",
+  "file": "quiz-246.wav"
+ },
+ {
+  "key": "bus",
+  "text": "bus.",
+  "lang": "en",
+  "file": "quiz-247.wav"
+ },
+ {
+  "key": "train",
+  "text": "train.",
+  "lang": "en",
+  "file": "quiz-248.wav"
+ },
+ {
+  "key": "sun",
+  "text": "sun.",
+  "lang": "en",
+  "file": "quiz-249.wav"
+ },
+ {
+  "key": "moon",
+  "text": "moon.",
+  "lang": "en",
+  "file": "quiz-250.wav"
+ },
+ {
+  "key": "book",
+  "text": "book.",
+  "lang": "en",
+  "file": "quiz-251.wav"
+ },
+ {
+  "key": "red",
+  "text": "red.",
+  "lang": "en",
+  "file": "quiz-252.wav"
+ },
+ {
+  "key": "blue",
+  "text": "blue.",
+  "lang": "en",
+  "file": "quiz-253.wav"
+ },
+ {
+  "key": "star",
+  "text": "star.",
+  "lang": "en",
+  "file": "quiz-254.wav"
+ }
+]

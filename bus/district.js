@@ -180,7 +180,7 @@ function landmarks(){
  }
  put(34,1.6,-7,.44,2.6,.44,0x97eef7,ball)
  // Perimeter blocks and streets with marked parking bays.
- for(const x of [66,45,22,-70,110]){
+ for(const x of [66,45,22,-70,153+cityExtension]){
   if(x!==22)put(x,-.2,0,6,.17,129,0x707982)
   for(let j=-60;j<=60;j+=5){
    if(x!==22)put(x,-.08,j,.12,.03,2,cream)
@@ -196,8 +196,9 @@ function landmarks(){
 
   townHouse(x,-86,2+Math.floor(rand()*3))
  }
- for(let z=-60;z<=60;z+=13)townHouse(119,z,2+Math.floor(rand()*3))
+ for(let z=-60;z<=60;z+=13)townHouse(cityExtension+(z>=-45&&z<=22?161:121),z,2+Math.floor(rand()*3))
  buildTerminal()
+ buildTerminal(true)
 }
 function smallCar(x,z){
  const color=[0xc5493f,0x4f8496,cream,0xf0aa43][Math.floor(rand()*4)]
@@ -270,7 +271,7 @@ function mountainRange(){
   const ridge=23+10*Math.sin(7*a)+8*Math.sin(12*a)+5*Math.sin(29*a)
   for(let j=0;j<6;j++){
    const r=124+j*17+Math.cos(a*17+j)*5
-   positions.push(30+Math.cos(a)*r*1.12,([-4,7,ridge*.62,ridge,ridge*.75,ridge+21][j]+5)*taper-5,Math.sin(a)*r)
+   positions.push(30+Math.cos(a)*r*1.12+cityExtension*T.MathUtils.smoothstep(Math.cos(a),0,.65),([-4,7,ridge*.62,ridge,ridge*.75,ridge+21][j]+5)*taper-5,Math.sin(a)*(r+35*taper))
    const shade=new T.Color([0x579961,0x479166,0x3b836c,0x3f827f,0x407880,0x608c94][j])
    colors.push(shade.r,shade.g,shade.b)
    if(j&&i&&Math.sin(a)>-.52){
@@ -343,6 +344,8 @@ function garden(){
   for(let s of [-1,1]){
    if(s===-1&&z>-6&&z<16)continue
    const x=s===-1?.94:90
+   if(s===1)continue
+   if(platforms.some(p=>Math.abs(p.x-x-7.55)<2.5&&Math.abs(p.z-z)<6.5))continue
    for(let j of [-2,2]){
     put(x+7.55,j===2?.39:.15,z,1.15,.48,4,j===2?0x549240:0xdeba95)
    }
@@ -427,10 +430,104 @@ function waterfront(){
 }
 
 // Passengers face down the platform while waiting and turn toward the front door.
-function traveller(index,paying=false){
+// Original animal passengers face -Z in the cabin and -X on the pavement.
+const animalStyles=[
+ {fur:0xffb619,coat:0x006d78,accent:0xff9f23},
+ {fur:0xffaaa3,coat:0x9761cc,accent:0x11988d,skirt:0xde1434},
+ {fur:0xceaff5,coat:0x1768ad,accent:0xfa5170},
+ {fur:0xffbd65,coat:0xe36625,accent:0x18548a}
+]
+function animalHead(head,kind){
+ const sphere=new T.SphereGeometry(1,10,7),small=new T.SphereGeometry(1,7,5)
+ const dark=0x22213d,white=0xfff7df
+ const {fur,accent}=animalStyles[kind]
+ const oval=(x,y,z,w,h,d,c)=>part(head,x,y,z,w,h,d,c,Math.max(w,h,d)<.145?small:sphere)
+ oval(0,0,0,.333,.301,.293,fur)
+ const stripe=0x433042
+ for(const s of [-1,1]){
+  if(kind===0){
+   oval(s*.233,.211,0,.13,.129,.092,stripe)
+   oval(s*.233,.211,-.057,.087,.086,.049,0xff9872)
+   for(const y of [.008,.108])oval(.268*s,y,-.141,.041,.024,.104,stripe).rotation.y=s*.55
+   oval(.091*s,.203,-.19,.023,.076,.034,stripe).rotation.z=-s*.38
+  }else if(kind===1){
+   const ear=new T.ConeGeometry(.109,.21,7)
+   part(head,s*.22,.253,0,1,1,.8,fur,ear).rotation.z=-s*.36
+   part(head,s*.22,.251,-.038,.66,.67,.58,0xdc5977,ear).rotation.z=-s*.36
+  }else if(kind===2){
+   const angle=s>0?-.36:.12
+   oval(s*.142,.33,0,.095,.216,.081,fur).rotation.z=angle
+   oval(s*.142,.34,-.052,.054,.155,.037,0xf483ab).rotation.z=angle
+  }else{
+   oval(s*.303,-.02,.012,.116,.237,.124,0x6a372b).rotation.z=s*.32
+   if(s===1)oval(.145,.052,-.226,.134,.153,.065,0x94462a)
+  }
+  const eye=s*.135
+  oval(eye,.041,-.277,.047,.064,.031,dark)
+  oval(eye-.011,.064,-.305,.015,.018,.009,0xffffff)
+  oval(s*.201,-.049,-.214,.057,.029,.028,0xff7b76)
+ }
+ if(kind===1){
+  oval(0,-.031,-.282,.143,.084,.081,0xf76784)
+  for(const s of [-1,1])oval(s*.054,-.029,-.357,.021,.033,.012,0x99324b)
+  oval(-.018,.296,.007,.201,.095,.205,accent).rotation.z=.16
+  oval(-.055,.39,.006,.035,.038,.039,gold)
+ }else{
+  if(kind===0)oval(0,.212,-.181,.028,.085,.048,stripe)
+  if(kind===2){
+   for(const s of [-1,1])oval(.173+s*.059,.25,-.112,.076,.057,.042,accent).rotation.z=s*.36
+   oval(.173,.25,-.147,.041,.041,.033,gold)
+  }
+  for(const s of [-1,1])oval(.059*s,-.061,-.268,.098,.082,.069,white)
+  oval(0,-.03,-.337,kind===3?.064:.042,.033,.026,kind===2?0xe45378:dark)
+ }
+ // Recess the smile between the cheeks, with a small tongue.
+ const z=kind===1?-.26:-.287
+ oval(0,-.128,z,.067,.047,.024,0x692439)
+ oval(0,-.15,z-.016,.041,.022,.012,0xff7e86)
+ head.userData.animal=kind
+}
+// Accessory positions in seated coordinates, adapted to the walking torso.
+function animalOutfit(parent,kind,seated){
+ const {accent,skirt}=animalStyles[kind]
+ const ball=new T.SphereGeometry(1,8,5)
+ function mark(x,y,z,w,h,d,c,tilt=0){
+  if(seated)part(parent,x,y,z,w,h,d,c,ball).rotation.z=tilt
+  else part(parent,z,y+.586,-x,d,h,w,c,ball).rotation.x=tilt
+ }
+ if(skirt){
+  if(seated)mark(0,.137,-.131,.322,.158,.349,skirt)
+  else part(parent,0,.712,0,1,1,1,skirt,new T.CylinderGeometry(.272,.383,.424,16))
+  const y=seated?.186:.053,z=seated?-.452:-.345
+  for(let i=0;i<5;i++){
+   const angle=i*Math.PI*.4
+   mark(.05*Math.sin(angle),y+.05*Math.cos(angle),z,.033,.033,.024,0xfff9e8)
+  }
+  mark(0,y,z-.016,.029,.029,.021,gold)
+  for(const s of [-1,1])mark(.164*s,y,z+.044,.027,.027,.025,cream)
+ }
+ if(kind===0||kind===3){
+  mark(0,.609,0,.269,.083,.264,accent)
+  if(kind===0){
+   mark(.119,.452,-.223,.068,.197,.04,accent,-.25)
+   mark(.136,.333,-.251,.065,.029,.02,cream,-.25)
+  }else{
+   mark(0,.505,-.218,.117,.12,.041,accent)
+   mark(0,.478,-.253,.054,.053,.018,gold)
+  }
+ }else{
+  for(const s of [-1,1]){
+   mark(s*.131,.507,-.19,.04,.138,.051,accent,s*.12)
+   mark(s*.116,.432,-.235,.027,.027,.016,gold)
+  }
+  mark(0,.294,-.221,.147,.095,.047,accent)
+  mark(0,.317,-.264,.053,.038,.017,cream)
+ }
+}
+function traveller(index,paying=false,coat=[0x3976a4,0xe36942,0xffbb28][index],animal=-1){
+ if(animal>=0)coat=animalStyles[animal].coat
  const a=new T.Group()
- const skin=[0xe5a375,0xffbe86,0xffc592][index]
- const coat=[0x3976a4,0xe36942,0xffbb28][index]
+ const skin=animalStyles[animal]?.fur??[0xe5a375,0xffbe86,0xffc592][index]
  const arm=paying?new T.Group():null
  const hair=[0x312736,0x62382c,0x422638][index]
  const round=new T.SphereGeometry(1,12,8)
@@ -448,13 +545,28 @@ function traveller(index,paying=false){
  }
  part(a,0,.91,0,1,.78,1,coat,new T.CylinderGeometry(.196,.32,1,12))
  shape(0,1.24,0,.244,.09,.245,index===2?0xd75b30:cream)
+ if(animal>=0){
+  const head=new T.Group()
+  animalHead(head,animal)
+  head.position.y=1.57;head.rotation.y=Math.PI/2;head.scale.setScalar(1.22)
+  head.updateMatrix()
+  for(const mesh of [...head.children]){
+   mesh.applyMatrix4(head.matrix)
+   a.add(mesh)
+  }
+  animalOutfit(a,animal,false)
+  a.userData.animal=animal
+ }else{
  shape(0,1.56,0,.322,.342,.343,skin)
  shape(.062,1.72,0,.347,.286,.383,hair)
+ }
  for(let side of [-1,1]){
+  if(animal<0){
   shape(-.218,1.79,side*.125,.119,.135,.185,hair)
   shape(-.299,1.56,side*.115,.034,.059,.032,navy)
   shape(-.268,1.466,side*.174,.025,.035,.052,0xe48a68)
   shape(.014,1.54,side*.323,.086,.082,.07,skin)
+  }
   if(arm&&side===1){
    arm.position.set(0,1.22,.25)
    a.add(arm)
@@ -468,9 +580,9 @@ function traveller(index,paying=false){
    shape(-.054,1.065,side*.246,.122,.231,.104,coat).rotation.z=-.32
    shape(-.185,.927,side*.25,.09,.094,.09,skin)
   }
-  if(index===1)shape(.23,1.47,side*.26,.153,.245,.127,hair)
+  if(animal<0&&index===1)shape(.23,1.47,side*.26,.153,.245,.127,hair)
  }
- for(let j=0;j<3;j++)shape(-.28+j*.027,.76+j*.15,0,.029,.029,.029,cream)
+ if(animal<0)for(let j=0;j<3;j++)shape(-.28+j*.027,.76+j*.15,0,.029,.029,.029,cream)
  shape(.29,1.024,0,.162,.281,.232,index===2?0xc64535:0x374b72)
  const umbrella=new T.Group()
  a.add(umbrella)
@@ -484,7 +596,7 @@ function traveller(index,paying=false){
  }
  joinParts(umbrella)
  joinParts(a)
- a.scale.setScalar([1,.92,.77][index])
+ a.scale.setScalar(animal>=0?.83:[1,.92,.77][index])
  return {a,umbrella,legs,arm}
 }
 
@@ -516,10 +628,144 @@ function marketRow(){
   }
   sign(scene,['春茶','花铺','云湾集市','点心','果园'][i],x,3.3,z-5.61,3.5,.94,'#4b2920','#ffdd94').rotation.y=Math.PI
   const cloth=[0xd74734,0xe6aa32,0x358a84,0xe3724a,0xcb3934][i]
-  for(let k=-4;k<=4;k++)put(x+k*.6,2.75,77,.63,.26,3.4,k%2?cream:cloth)
-  for(let k of [-2.4,2.4])put(x+k,1.32,77,.12,2.66,.12,0x674734)
-  put(x,.57,76.6,4.86,1.2,1.3,0xab6131)
-  for(let j=0;j<26;j++)put(x+rand()*4.5-2.25,1.25+rand()*.25,76.3+rand()*.65,.21,.19,.21,[0xfa8430,0xd93d34,0x8bb544][j%3],ball)
+  const stallZ=i<2?79.5:77
+  for(let k=-4;k<=4;k++)put(x+k*.6,2.75,stallZ,.63,.26,3.4,k%2?cream:cloth)
+  for(let k of [-2.4,2.4])put(x+k,1.32,stallZ,.12,2.66,.12,0x674734)
+  put(x,.57,stallZ-.4,4.86,1.2,1.3,0xab6131)
+  for(let j=0;j<26;j++)put(x+rand()*4.5-2.25,1.25+rand()*.25,stallZ-.7+rand()*.65,.21,.19,.21,[0xfa8430,0xd93d34,0x8bb544][j%3],ball)
  }
 }
 
+
+// Eastward expansion. Keep the bus ring clear of the interior local streets.
+function buildNewTown(){
+ const stone=0xffecd1,ink=0x224258,aqua=0x308a91,clay=0xd9673f
+ const block=(x,y,z,w,h,d,c)=>put(x,y,z,w,h,d,c)
+ const panel=(x,y,z,title,bg,flip=false)=>{
+  const s=sign(scene,title,x,y,z,8.8,1.55,bg,'#fff8de')
+  if(flip)s.rotation.y=Math.PI
+ }
+ const street=0x637383
+ for(const x of [85,147,219]){
+  block(x,-.14,0,7,.14,139,street)
+  for(let z=-60;z<63;z+=6)block(x,-.058,z,.12,.013,2.5,stone)
+ }
+ for(const z of [-29,26]){
+  block(152,-.14,z,138,.14,6.6,street)
+  for(let x=91;x<219;x+=6)block(x,-.057,z,2.5,.015,.12,stone)
+ }
+ // Towers with stepped parapets, continuous window bands and roof gardens.
+ function tower(x,z,w,h,color){
+  block(x,-.15,z,w+3,.16,16,0xdabda1)
+  block(x,h/2,z,w,h,11,color)
+  block(x,h+.32,z,w+.7,.65,11.7,stone)
+  block(x,h+1,z,w*.48,1.2,5.2,aqua)
+  for(let y=2;y<h;y+=3.2){
+   block(x,y,z,w+.1,1.5,11.12,ink)
+   for(const side of [-1,1])block(x+side*(w/2-.9),y,z,.63,1.56,11.28,color)
+  }
+  for(const side of [-1,1]){
+   block(x,3.4,z+side*5.9,w+.4,.3,1.8,aqua)
+   block(x,1.6,z+side*5.64,3.2,3.2,.22,0x365e6d)
+  }
+  shadeSites.push([x,z,w+10,22])
+ }
+ const tones=[0xefba83,0xa3d0cd,stone,0xd58c6b,0xb7c5dc]
+ for(const [j,z] of [-16,12].entries()){
+  for(let i=0;i<6;i++){
+   const x=98+i*19+(i>=3?9:0)
+   tower(x,z,13,10+((i*3+j*2)%5)*3,tones[(i+j)%5])
+  }
+ }
+ for(let i=0;i<5;i++)tower(93+i*17,-86,12,7+i%3*3,tones[i%5])
+ for(const x of [96,135,160,207])tower(x,-44,10,9,stone)
+ // Planetarium, with a tilted orbital ring and a gold satellite.
+ const dome=new T.SphereGeometry(1,18,8,0,Math.PI*2,0,Math.PI/2)
+ block(115,.1,-49,24,.44,24,0xd8cdb4)
+ put(115,2.8,-49,10,5.5,10,0x38758c,cylinder)
+ for(const y of [.6,4.8,5.6])put(115,y,-49,10.55,.48,10.55,stone,cylinder)
+ put(115,5.7,-49,9.6,8.5,9.6,0x63bbce,dome)
+ put(115,9.3,-49,12.6,12.6,12.6,gold,new T.TorusGeometry(1,.024,5,36),solid,0,.2,1.16)
+ put(127,9.4,-49,1.45,1.45,1.45,clay,ball)
+ block(115,3,-58.7,8,4,.85,ink)
+ panel(115,5,-59.5,'云湾科技馆','#176078',true)
+ // Academy courtyard and two storeys of terracotta eaves.
+ block(183,-.14,-48,30,.24,24,0xf4ca96)
+ for(const x of [173,183,193]){
+  const h=x===183?9:6
+  block(x,h/2,-48,9.6,h,13,stone)
+  for(let y=3;y<=h;y+=3){
+   block(x,y-1.44,-54.55,8,2,.18,0x765045)
+   block(x,y,-48,10.6,.48,15,clay)
+   for(let i=-3;i<=3;i+=2)block(x+i,y-1.45,-54.85,.23,2.9,.28,clay)
+  }
+  put(x,h+1.35,-48,7.6,2.5,10.6,ink,roofGeo)
+ }
+ panel(183,4,-55.66,'东城书院','#903b29',true)
+ // Stadium grandstand, track and football pitch.
+ block(190,-.14,47,49,.22,29,0xc26d4e)
+ block(190,-.05,47,42,.09,22,0x48a774)
+ for(const x of [170,190,210])block(x,.022,47,.14,.03,20,stone)
+ for(const z of [37,57])block(190,.022,z,40,.03,.15,stone)
+ put(190,.036,47,3.2,3.2,3.2,stone,new T.TorusGeometry(1,.024,4,28),solid,0,0,Math.PI/2)
+ for(const x of [170,210]){
+  for(const z of [44,50])block(x,1.05,z,.13,2.1,.13,stone)
+  block(x,2.1,47,.13,.14,6,stone)
+ }
+ for(const side of [-1,1]){
+  for(let j=0;j<4;j++)block(190,.42+j*.65,47+side*(11.6+j),32,.78,1.08,j%2?aqua:stone)
+  for(const x of [174,182,198,206])block(x,2.7,47+side*14.6,.22,5.4,.22,ink)
+  block(190,5.38,47+side*13.2,34,.36,4.8,stone)
+ }
+ panel(190,4,62.06,'东城体育场','#117679')
+ for(const x of [97,113,129])tower(x,45,12,10+(x%3)*3,tones[x%5])
+ tower(113,90,15,12,0xffcf97)
+ for(let x=91;x<223;x+=6){
+  for(const z of [-62,61,-36,33])if(Math.abs(x-147)>5&&!(z>0&&x>=165&&x<=215))tree(x,z,x%5===0)
+ }
+ // Open-front workshop, parts office and inspection lanes.
+ block(165,4,131,56,8,1,ink)
+ block(165,8.5,121,57,.8,22,stone)
+ block(165,7.62,110,57,1.4,.52,0xff9f29)
+ for(const x of [137,153,165,177,193]){
+  block(x,3.6,120,.65,7.2,20,ink)
+  for(let j=0;j<6;j++)block(x,j*.46+.23,109.9,.72,.46,.34,j%2?ink:0xffbf21)
+ }
+ for(const x of [145,159,171,185]){
+  block(x,3,130,9,5.6,.4,0x396470)
+  for(const s of [-1,1]){
+   block(x+s*2.7,.023,113,.15,.04,26,0xffd567)
+   block(x+s*2.4,1.9,120,.5,3.8,.6,0xef7731)
+   block(x+s*1.85,.22,120,1.6,.34,.72,ink)
+  }
+  block(x,6.65,114,6,.2,.6,0xffefbf)
+  block(x,.025,101,5.4,.04,.2,stone)
+ }
+ for(const x of [139,191]){
+  block(x,2,93,6,4,10,aqua)
+  block(x,4.1,93,6.6,.38,10.7,stone)
+  block(x,2.5,87.95,5,1.6,.18,ink)
+  for(const dx of [-1.8,0,1.8])block(x+dx,2.5,87.8,1.45,1.2,.2,0x99e1eb)
+ }
+ sign(scene,'云湾公交  ·  维修中心',165,7.6,109.68,20,1.55,'#134456','#ffdd79').rotation.y=Math.PI
+ block(165,-.145,106,60,.26,56,0x899599)
+ for(const x of [143,187]){
+  block(x,-.08,77,10,.15,11,street)
+  for(const s of [-1,1])block(x+4.85*s,.015,77,.14,.025,10,stone)
+ }
+ for(const x of [135,195])block(x,.39,106,.36,.92,56,ink)
+ block(165,.39,134,60,.92,.36,ink)
+ for(const [x,w] of [[136.5,3],[165,34],[193.5,3]])block(x,.39,78,w,.92,.36,ink)
+ for(let x=135;x<=195;x+=6){
+  block(x,.68,134,.61,1.5,.61,stone)
+  tree(x,142)
+ }
+ for(const x of [159,171])block(x,1.8,78,.28,3.6,.28,ink)
+ block(165,3,78,14,2.46,.4,ink)
+ sign(scene,'公交维修站',165,3,77.77,13.8,2.36,'#1b4758','#ffdf82').rotation.y=Math.PI
+ for(const z of [91,99,107,115,123,131]){
+  tree(129,z)
+  tree(201,z)
+ }
+ for(const x of [138,148,182,192])block(x,.7,78,.38,1.45,.38,gold)
+}

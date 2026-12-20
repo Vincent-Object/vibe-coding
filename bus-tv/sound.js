@@ -9,7 +9,7 @@ async function restoreSound(){
  if(!ctx){
   ctx=new AudioContext();
   osc=ctx.createOscillator();gain=ctx.createGain();
-  gain.gain.value=.025;osc.connect(gain);gain.connect(ctx.destination);osc.start();
+  gain.gain.value=0;osc.connect(gain);gain.connect(ctx.destination);osc.start();
  }
  if(ctx.state!=='running')await ctx.resume();
 }

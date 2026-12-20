@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <link rel="icon" href="data:,"><title>云湾公交 · 山湖之旅</title>
+<link rel="stylesheet" href="rider.css?v=joint36">
 <style>
 *{box-sizing:border-box;user-select:none;touch-action:none}
 body{margin:0;color:white;font:600 15px system-ui;overflow:hidden;background:#163553}
@@ -35,8 +36,8 @@ b{color:#032641;background:#43efee;border-radius:10px;padding:3px 9px;margin-rig
 #dispatch::backdrop{background:#06172988}
 #dispatch h2{font-size:21px;margin:3px 0 12px}
 #closePlan{float:right;padding:5px 12px}
-#fleetList,#places,#travelActions{display:flex;flex-wrap:wrap;gap:6px}
-#fleetList button,#places button{padding:7px 12px;font-size:13px}
+#baseList,#fleetList,#places,#travelActions{display:flex;flex-wrap:wrap;gap:6px}
+#baseList{margin-top:12px}#baseList button,#fleetList button,#places button{padding:7px 12px;font-size:13px}
 #plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}
 #plans button{text-align:left;border-radius:15px;padding:12px;line-height:1.45}
 #dispatch [aria-pressed=true],#pick,#returnBus,#lookout{background:#087675;border-color:#66f9e2}
@@ -79,6 +80,7 @@ aside{right:118px}
 @media(max-width:720px){#income{top:156px}#note{max-width:95vw;white-space:normal}}
 @media(max-height:460px){#income{top:58px;right:6px;padding:6px 9px}#income strong{font-size:17px}}
 #boardingView{position:absolute;right:0;top:calc(100% + 7px);width:clamp(145px,21vw,250px);aspect-ratio:1.48;border:3px solid #123951;box-shadow:0 4px 16px #091c3844}
+#boardingView.compact{width:clamp(110px,14vw,184px)}
 #boardingView span{position:absolute;top:0;left:0;background:#123951;color:white;padding:3px 6px;border-bottom-right-radius:8px;font-size:11px}
 @media(max-height:500px){#boardingView{width:132px}}
 #deck{position:fixed;bottom:20px;left:157px;z-index:3}
@@ -88,15 +90,65 @@ aside{right:118px}
 #saving progress{display:block;width:100%;height:7px;accent-color:#ffc841}
 .exploring #deck{display:none}
 #note.approaching{top:auto;bottom:88px;pointer-events:none}
+#rescuePanel{position:fixed;z-index:22;bottom:22px;right:22px;max-width:88vw;background:#102d46f5;color:white;padding:14px 18px;border:2px solid #ffba42;border-radius:18px;box-shadow:0 4px 20px #07182955}
+#testChoices{padding:0 0 10px}
+#testChoices button{background:#15616b;margin:8px 3px 0 0;padding:9px}
+#testArea{background:#164862;color:white;border:1px solid #aadadc;padding:7px;border-radius:8px;font:inherit}
+#towSpeed{margin-top:10px;background:#21647d}
+#testExit{margin:10px 0 0 8px}
+#rescuePanel strong{color:#ffcf66;font-size:20px}
+#rescueText{display:block;font-size:16px;margin-top:5px}
+#repair{margin-top:12px;background:#ffc249;color:#173652;font-weight:bold;font-size:19px}
+body.rescuing>*:not(canvas):not(#rescuePanel):not(#storageError),body.rescuing #mini{display:none!important}
+#dispatch button:disabled{opacity:.5;filter:grayscale(1)}
+#quiz{width:min(510px,92vw);padding:24px;border:3px solid #ffd16d;border-radius:24px;background:#123954;color:white;text-align:center;box-shadow:0 20px 64px #05203580}
+#quiz::backdrop{background:#00172994}
+#quizType{color:#ffda81;font-size:17px}
+#quizPrompt{font-size:26px;margin:18px 0}
+#answers{display:grid;gap:9px}
+#answers button,#quizContinue{background:#e8f7ff;color:#11364d;font-size:21px;border-radius:14px;font-weight:750}
+#quiz button:focus-visible{outline:4px solid #ffb435;outline-offset:1px}
+#answers .right,#quizContinue{background:#70efbe}
+#answers .wrong{background:#ffad98}
+#quizResult{font-size:18px;margin:14px 0 0}
+#quizContinue,#claimBus{margin-top:16px}
+#claimBus{background:#ffce51;color:#19344c;font-weight:bold}
+#quiz.celebrate #quizResult{font-size:22px;color:#ffe787;font-weight:bold}
+#quiz.celebrate{overflow:hidden}
+@media(max-height:490px){#quiz.celebrate{overflow:auto}#quiz.celebrate #answers{display:none}}
+#quiz i{position:absolute;top:0;width:8px;height:14px;pointer-events:none;animation:scatter 2s ease-in both}
+@keyframes scatter{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(560px) rotate(490deg);opacity:0}}
+#quizReplay{margin:16px auto 0;background:#255a79;color:white;font-size:18px;border:1px solid #96dfff}
+#answers button{position:relative}
+#answers button::before{position:absolute;left:14px;color:#11658a}
+#answers button:nth-child(1)::before{content:'①'}
+#answers button:nth-child(2)::before{content:'②'}
+#answers button:nth-child(3)::before{content:'③'}
+#answers button.reading{background:#ffe59b;box-shadow:inset 0 0 0 3px #ffbd38}
+#quizPrompt.reading{color:#ffe59b}
 </style>
+<dialog id="quiz" aria-labelledby="quizPrompt">
+ <div id="quizType"></div><h2 id="quizPrompt"></h2>
+ <div id="answers"></div><p id="quizResult" role="status"></p>
+ <button id="quizReplay">🔊 再听一遍</button>
+ <button id="claimBus" hidden>🎁 去商城领取</button>
+ <button id="quizContinue" hidden>继续出发 ▶</button>
+</dialog>
+<div id="rescuePanel" hidden role="status"><strong id="rescueTitle"></strong><span id="rescueText"></span><button id="repair" hidden>维修 · 呼叫拖车</button><button id="towSpeed" hidden>救援速度 1×</button><button id="testExit" hidden>退出测试</button></div>
 <div hidden id="storageError" style="position:fixed;top:20%;left:10%;z-index:10;background:white;color:#922;padding:10px">保存失败，请检查浏览器存储空间</div><nav><a href="index.html">车库</a><button id="route" title="查看车辆和运营路线"></button><button id="tour" title="切换线路">换车 / 选线</button></nav>
-<aside><button id="inside" title="进入或退出车厢 (C)" aria-keyshortcuts="C">车厢 C</button><button id="view" title="循环切换视角 (V)" aria-keyshortcuts="V">视角</button><button id="pause">暂停</button><button id="depot">总站</button></aside>
+<aside><button id="inside" title="进入或退出车厢 (C)" aria-keyshortcuts="C">车厢 C</button><button id="view" title="循环切换视角 (V)" aria-keyshortcuts="V">视角</button><button id="pause">暂停</button><button id="depot">云湾总站</button></aside>
 <button id="settingsButton" aria-haspopup="dialog" aria-controls="settings"><span aria-hidden="true">⚙</span> 设置</button>
 <dialog id="settings" aria-labelledby="settingsTitle">
  <form method="dialog"><button aria-label="关闭设置">×</button></form>
  <h2 id="settingsTitle">游戏设置</h2>
  <button class="switch" id="sound" role="switch" aria-checked="false">游戏声音</button>
+ <button class="switch" id="quizVoice" role="switch" aria-checked="true">答题自动朗读</button>
  <button class="switch" id="childMode" role="switch" aria-checked="true"><span>儿童模式<small>手动驾驶时辅助进站，停稳后重新按加速</small></span></button>
+ <button class="switch" id="testMode" role="switch" aria-checked="false" aria-controls="testChoices"><span>测试模式<small>体验答题奖励和故障救援，不改存档</small></span></button>
+ <div id="testChoices" hidden><small>模拟最后一题，答对后体验领奖</small>
+ <button data-award="5">第 5 题</button><button data-award="10">第 10 题</button><button data-award="15">第 15 题</button><br><br><label>救援区域<select id="testArea"><option value="city">城区</option><option value="peak">山区</option><option value="lake">湖区</option></select></label>
+ <small>选好区域后点故障类型。开启游戏声音可听播报。模拟维修 30 秒后演示返回故障点。</small>
+ <button id="testTyre">轮胎漏气</button><button id="testEngine">发动机过热</button><button id="testBrake">刹车过热</button></div>
  <button class="switch" id="driverIntro" role="switch" aria-checked="true"><span>司机自我介绍<small>“我是司机邱胡杨”</small></span></button>
  <button class="switch" id="subtraction" role="switch" aria-checked="false">显示减法验算</button>
  <label for="weather">天气<select id="weather"><option>晴天</option><option>黄昏</option><option>夜晚</option><option>雨夜</option><option>小雪</option></select></label>
@@ -104,7 +156,7 @@ aside{right:118px}
 </dialog>
 <dialog id="dispatch" aria-labelledby="titlePlan">
 <button id="closePlan" aria-label="关闭">×</button><h2 id="titlePlan">车队排班</h2><p>选线自动保存。换车请点下方「切换驾驶」，关闭窗口继续开原车。</p>
-<div id="fleetList"></div><div id="plans"></div><p id="timing"></p>
+<div id="fleetList"></div><div id="baseList"></div><div id="plans"></div><p id="timing"></p>
 <div id="travelActions"><button id="pick"></button><button id="explore">自由探索</button></div>
 </dialog>
 <button hidden id="lookout">停车观景</button>
@@ -121,4 +173,4 @@ aside{right:118px}
 <button id="deck" hidden>上楼</button><button id="aisle" hidden aria-keyshortcuts="B" title="切换车内位置 (B)">移到中段 B</button>
 <footer><div id="meter" class="glass"><span id="speed"></span> km/h</div><button id="go"></button></footer>
 <script src="three.min.js"></script>
-<script src="wallet.js?v=fleet2"></script><script src="model.js?v=deck1"></script><script src="lighting.js?v=store1"></script><script src="district.js?v=store1"></script><script src="announcer.js?v=store1"></script><script src="interior.js?v=deck1"></script><script src="operations.js?v=store1"></script><script src="scenic.js?v=store1"></script><script src="trips.js?v=fleet2"></script><script src="lake.js?v=store1"></script><script src="river.js?v=deck1"></script></html>
+<script src="plates.js?v=joint36"></script><script src="wallet.js?v=joint36"></script><script src="model.js?v=joint36"></script><script src="lighting.js?v=joint36"></script><script src="district.js?v=joint36"></script><script src="announcer.js?v=joint36"></script><script src="interior.js?v=joint36"></script><script src="service-events.js?v=joint36"></script><script src="operations.js?v=joint36"></script><script src="scenic.js?v=joint36"></script><script src="trips.js?v=joint36"></script><script src="lake.js?v=joint36"></script><script src="late-rider.js?v=joint36"></script><script src="rescue.js?v=joint36"></script><script src="quiz-clips.js?v=joint36"></script><script src="quiz.js?v=joint36"></script><script src="airport.js?v=joint36"></script><script src="rail.js?v=joint36"></script><script src="rider-home.js?v=joint36"></script><script src="rider-walk.js?v=joint36"></script><script src="rider-avatar.js?v=joint36"></script><script src="rider-camera.js?v=joint36"></script><script src="rider.js?v=joint36"></script><script src="river.js?v=joint36"></script></html>

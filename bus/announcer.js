@@ -21,7 +21,9 @@ function createAnnouncer(audioContext, introEnabled = () => true) {
  let tones = []
  let tapBuffer,reader
 
+ let riderAudio
  function cancel() {
+  riderAudio?.pause()
   stopReader()
   synth?.cancel()
   for (const tone of tones) tone.stop()
@@ -81,11 +83,11 @@ function createAnnouncer(audioContext, introEnabled = () => true) {
     station = bus.last
     const intro = introEnabled() ? '我是司机邱胡杨。' : ''
     if(station.terminal){
-     say(intro + '终点站，云湾公交总站到了。请全体乘客下车，感谢您的乘坐！',7,1.15)
+     say(intro + '终点站，'+station.name+'到了。请全体乘客下车，感谢您的乘坐！',7,1.15)
     }else if(station.origin){
-     say(intro + '欢迎乘坐'+route+'路，本站是云湾公交总站，请有序上车。',5,1.18)
+     say(intro + '欢迎乘坐'+route+'路，本站是'+station.name+'，请有序上车。',5,1.18)
     }else{
-    const reminder = station.lookout?'可点击停车观景，欣赏青山湖全景':boarding[stopCount++ % boarding.length]
+    const reminder = station.lookout&&!bus.rider?'可点击停车观景，欣赏青山湖全景':boarding[stopCount++ % boarding.length]
     if (bus.hold > 1.4) {
      const short = fast || bus.hold < 2.9
      const arrival = intro + station.name + '到了'
@@ -167,5 +169,13 @@ function createAnnouncer(audioContext, introEnabled = () => true) {
   }
   reader.start()
  }
- return {update, cancel, payment}
+ function passenger(text){
+  if(audioContext()?.state!=='running')return
+  if(typeof tvClips!=='undefined'){say(text,1.8,1);return}
+  synth?.cancel()
+  riderAudio?.pause()
+  riderAudio=new Audio(text==='谢谢师傅！'?'thanks.wav':'wait.wav')
+  riderAudio.play().catch(()=>say(text,1.8,1))
+ }
+ return {update, cancel, payment, passenger}
 }

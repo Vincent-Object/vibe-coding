@@ -73,7 +73,7 @@ function buildLake(){
    for(let i=9;i<metres-8;i++){
     const {p}=at(i,s*side),j=pts.length/3
     pts.push(p.x,p.y+.16,p.z,p.x,p.y-.85,p.z)
-    if(j&&!(s===1&&junction(i)))faces.push(j-2,j-1,j,j,j-1,j+1)
+    if(j&&!(s===1&&(junction(i)||inBay(i))))faces.push(j-2,j-1,j,j,j-1,j+1)
    }
    mesh(pts,faces,concrete)
   }
@@ -88,7 +88,7 @@ function buildLake(){
   }
   if(d>tunnelStart-2&&d<tunnelEnd+2)continue
   for(const side of [-1,1]){
-   if(side===1&&(stationGap(d)||Math.abs(d-lookoutD)<6||junction(d)))continue
+   if(side===1&&(inBay(d)||stationGap(d)||Math.abs(d-lookoutD)<6||junction(d)))continue
    const q=at(d,side*4.85).p,r=at(d+2,side*4.85).p
    const rail=p.z>-145?0x117880:0xf5eed9
    put(q.x,q.y+.55,q.z,.13,1.14,.13,rail,cube,solid,yaw)
@@ -111,7 +111,10 @@ function buildLake(){
  const terrain=[],indices=[],colors=[],grid=5,cols=109
  function height(x,z){
   const spur=shore.near(x,z)
-  const base=mountainHeight(x,z)
+  // Lower the foothills beyond the runway, keeping the road cuts and the
+  // old mountain skyline to the west. Sample this surface for trees too.
+  const valley=smooth(x,139,191)*(1-smooth(-z,164,227))
+  const base=mountainHeight(x,z)*(1-.84*valley)
   return Math.min(base,spur.y-1.25+smooth(spur.r,10,23)*65)
  }
  function mountainHeight(x,z){
@@ -148,6 +151,32 @@ function buildLake(){
  }
  mesh(terrain,indices,new T.MeshPhongMaterial({vertexColors:true,flatShading:true}),colors)
  const pine=new T.ConeGeometry(1,1,7)
+ // Keep TV and touch devices on the original cones. The sail also uses pine.
+ const desktopFirs=typeof tvPixelBudget==='undefined'&&matchMedia('(pointer: fine)').matches
+ const foliage=[
+  [0x175849,0x227859,0x419663],
+  [0x245e44,0x38834e,0x70aa54],
+  [0x195750,0x29766b,0x549e80],
+  [0x275e40,0x508949,0x8bb65a]
+ ]
+ function branchLayer(){
+  // Fold the rim into branch tips. Close the underside for views from below.
+  const heights=[-.45,-.21,-.37,-.24,-.48,-.19,-.38,-.22,-.32]
+  const rim=[1,.63,.96,.71,1.06,.68,.94,.64,.85].map((r,i)=>{
+   const a=i*2*Math.PI/heights.length
+   return [r*Math.cos(a),heights[i],r*Math.sin(a)]
+  })
+  const vertices=[]
+  rim.forEach((p,i)=>{
+   const q=rim[(i+1)%rim.length]
+   vertices.push(.09,.5,-.07,...q,...p,0,-.23,0,...p,...q)
+  })
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geometry.computeVertexNormals()
+  return geometry
+ }
+ const branches=desktopFirs?branchLayer():null
  function fir(x,y,z,k){
   if(rand()<.26){
    put(x,y+1.8,z,.29,4.8,.29,0x734a37,cylinder)
@@ -157,6 +186,26 @@ function buildLake(){
    return
   }
   put(x,y+1.4,z,.22,3.6,.22,0x774f39,cylinder)
+  if(branches){
+   // Position-based variation leaves the shared world random sequence intact.
+   const phase=x*12.9898+z*78.233
+   const palette=foliage[Math.floor(Math.abs(phase))%foliage.length]
+   const width=k*(1.13+.25*Math.cos(phase*1.7))
+   // Mix in shorter, forked trees using the same three instances.
+   if(Math.sin(phase)>.55){
+    const dx=.85*width*Math.cos(phase*3),dz=.85*width*Math.sin(phase*3)
+    for(const side of [-1,1]){
+     put(x+side*dx,y+(3.1+side*.34)*k,z+side*dz,1.61*width,3.6*k,1.61*width,palette[side<0?0:1],branches,solid,phase+side)
+    }
+    put(x,y+4.41*k,z,1.83*width,3.1*k,1.83*width,palette[2],branches,solid,phase)
+    return
+   }
+   for(let i=0;i<3;i++){
+    const radius=(2.1-i*.39)*width
+    put(x,y+(2.1+i*1.5)*k,z,radius,3.9*k,radius,palette[i],branches,solid,phase+i*2.4)
+   }
+   return
+  }
   for(let i=0;i<3;i++)put(x,y+(2.1+i*1.5)*k,z,(2.1-i*.38)*k,3.9*k,(2.1-i*.38)*k,[0x146550,0x248459,0x42a95b][i],pine)
  }
  for(let i=0;i<1240;i++){
@@ -173,10 +222,10 @@ function buildLake(){
   put(side<0?-212:228,-1.33,-78,side<0?86:124,2,124,0x72ab60)
   for(let i=0;i<155;i++){
    const x=side<0?-58-rand()*174:79+rand()*178,z=-137+rand()*42
-   if(x>0&&x<110)continue
+   if(x>0&&(x<110||x>165))continue
    fir(x,-.4,z,.72+rand()*1.38)
   }
-  for(let i=0;i<9;i++)put(side<0?-202:210,-2,-126+i*11,45,22+rand()*24,33,0x529467,ball)
+  for(let i=0;i<9;i++)put(side<0?-202:210+cityExtension,-2,-126+i*11,45,22+rand()*24,33,0x529467,ball)
  }
  for(const [x,z] of [[-11,-245],[55,-270],[-4,-255]]){
   put(x,-1,z,12,3,10,0x9fc553,ball)
@@ -186,7 +235,7 @@ function buildLake(){
  const ridge=[],faces=[],shades=[]
  for(let i=0;i<=96;i++){
   const a=Math.PI*(i/96*1.39-.195)
-  const peak=(57+17*Math.sin(a*11)+8*Math.sin(a*27)+rand()*12)*smooth(Math.min(i,96-i),0,10)
+  const peak=(57+17*Math.sin(a*11)+8*Math.sin(a*27)+rand()*12)*smooth(Math.min(i,96-i),0,10)*(.24+.76*smooth(i,8,17))
   for(let j=0;j<5;j++){
    const r=1+j*.065+rand()*.07,n=ridge.length/3
    ridge.push(19+225*r*Math.cos(a),[-8,peak*.53,peak,peak*.64,-11][j],-251-176*r*Math.sin(a))

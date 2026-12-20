@@ -1,7 +1,15 @@
 // Reuse a single WebGL context for every vehicle thumbnail.
 const previews=new Map()
 let studio
+// Build offscreen shop models only as their cards come into view.
+const deferredPreview=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting&&entry.target.isConnected){
+  deferredPreview.unobserve(entry.target)
+  preview(entry.target.previewBus,true)
+ }
+},{rootMargin:'150px'})
 function clearPreviews(){
+ deferredPreview?.disconnect()
  for(const model of previews.values()){
   model.traverse(o=>{
    o.material?.map?.dispose()
@@ -11,9 +19,14 @@ function clearPreviews(){
  }
  previews.clear()
 }
-function preview(bus){
+function preview(bus,visible=false){
  const box=document.querySelector('[data-id="'+bus.id+'"] .bus-svg-container')
  if(!box)return
+ if(!visible&&deferredPreview&&box.closest('.card,.collection')&&box.getBoundingClientRect().top>innerHeight+150){
+  box.previewBus=bus
+  deferredPreview.observe(box)
+  return
+ }
  if(!studio){
   if(!document.createElement('canvas').getContext('webgl'))return
   const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
@@ -39,7 +52,10 @@ function preview(bus){
  box.replaceChildren(c)
  function draw(){
   if(previews.get(bus.id)!==g)return
-  camera.lookAt(0,bus.model==='double'?2.14:1.85,bus.model==='mini'?-.35:0)
+  const long=bus.model==='joint',high=['rocket','digger','dino'].includes(bus.model)
+  g.position.set(0,0,long?-2.8:0).applyQuaternion(g.quaternion)
+  camera.position.set(0,long?5:5.6,long?21.5:bus.model==='dino'?17.7:high?15.6:13.6)
+  camera.lookAt(0,high?2.48:bus.model==='double'?2.14:1.85,bus.model==='mini'?-.35:0)
   scene.add(g);renderer.render(scene,camera);scene.remove(g)
   const ctx=c.getContext('2d')
   ctx.clearRect(0,0,800,500)
